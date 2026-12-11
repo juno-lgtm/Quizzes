@@ -43,14 +43,28 @@ The source worksheet had no answer key. The correct answers and short explanatio
 - CSV 用 UTF-8 加 BOM，Excel 開啟中文不會亂碼；欄位有逗號、引號或換行時會正確加上引號。檔名例如 `Lesson8-BanDoh-成績-123456-2026-12-11.csv`。
 - 學生依班級、座號、姓名排序。
 
+### 老師歷史成績
+
+- 老師用老師帳號登入後，首頁會出現「老師歷史成績」按鈕，列出開過的所有教室（最新在前）：教室代碼、建立時間、狀態（大廳等候中／進行中／已暫停／已結束）、已加入人數、已交卷人數、平均分。
+- 點一下教室可以回看該次測驗的排行榜、每題答對率、寫作題作答，也可以再匯出 CSV；已結束的教室也可以回看。
+- 教室是依照建立時記錄的老師帳號（`teacherUid`／`teacherEmail`）找出來的。Google 登入功能上線之後開的教室都有記錄；更早開的教室沒有記錄老師帳號，會改列出全部教室（老師只有一個帳號，正常來說都是你開的），頁面會顯示提醒。
+
+### 一人只能繳交一次（教室測驗）
+
+- 教室測驗每位學生（以 Google 帳號認）每個教室只能繳交一次：交卷前會再檢查一次伺服器上的紀錄，確認還沒交過才存檔；交卷後答案會鎖住（不能再改、交卷按鈕停用、「重新作答」也按不動），重新加入同一間教室會看到「你已經繳交過這次測驗，不能重複繳交」和自己的分數，而不是一張新的考卷。
+- 連點交卷兩下也不會重複繳交（第一次點擊後會先鎖住，忽略短時間內的第二次點擊）。
+- 個人練習不受限制，可以重複練習，每次交卷都會再存一筆歷史成績。
+- 老師在儀表板的排行榜上，已交卷的學生旁邊有「允許重交」按鈕：按下去會清除該學生在這間教室的作答和已交卷狀態，讓他可以再交一次（例如交錯了）。學生要重新整理或重新加入教室才會看到解鎖後的考卷。注意：學生自己歷史成績裡已經存下的那次作答不會被刪掉，重交後會再多存一筆。
+- ⚠️ 提醒：目前 Firestore 的 `rooms`／`participants`／`answers` 規則是課堂用的開放讀寫，所以「只能交一次」是寫在網頁程式裡的檢查，熟悉 Firestore 的人直接寫資料庫還是繞得過去；要真正從伺服器端擋下來，需要收緊安全性規則（課後處理）。
+
 ### Firebase 設定（教室模式需要）
 
 教室模式使用 Firebase Firestore 即時同步，專案為 **Lesson 8 Ban-Doh Digital Quiz**（專案 ID：`lesson-8-ban-doh-digital-quiz`），**只使用免費 Spark 方案**，不要升級到 Blaze。`index.html` 裡的 `FIREBASE_CONFIG` 已填好網頁應用程式設定。
 
 ### Firestore 資料結構
 
-- `rooms/{6 位數代碼}`：教室文件，欄位有 `code`、`title`、`status`（`lobby`／`live`／`paused`／`ended`）、`teacherName`、`createdAt`。
-- `rooms/{代碼}/participants/{participantId}`：學生，欄位有 `name`、`classLabel`、`seat`、`joinedAt`、`answeredCount`、`score`、`finished`。
+- `rooms/{6 位數代碼}`：教室文件，欄位有 `code`、`title`、`status`（`lobby`／`live`／`paused`／`ended`）、`teacherName`、`teacherEmail`、`teacherUid`、`createdAt`。
+- `rooms/{代碼}/participants/{participantId}`：學生，欄位有 `name`、`classLabel`、`seat`、`uid`（Google 帳號，用來認「一人只能繳交一次」）、`email`、`joinedAt`、`answeredCount`、`score`、`finished`、`finishedAt`。
 - `rooms/{代碼}/answers/{participantId}_{questionId}`：每一題作答，欄位有 `participantId`、`questionId`、`number`、`part`、`answer`、`correct`、`score`、`updatedAt`。寫作題（Q71、Q82）`correct`／`score` 為空，等老師批改。
 - `users/{uid}/attempts/{attemptId}`：學生歷史成績（見上），只有該學生本人可讀寫。
 
@@ -84,7 +98,7 @@ Questions 71 and 82 are written answers for teacher review. They are **not auto-
 
 ## Files
 
-- `index.html` — GitHub Pages 靜態測驗網站：個人練習＋Firebase 教室同步（老師建立教室、學生輸入代碼加入、即時儀表板）＋Google 登入、學生歷史成績／錯題回顧、老師匯出成績 CSV。使用 Firebase JS SDK（compat 版，固定版本 10.12.2：app、firestore、auth）。
+- `index.html` — GitHub Pages 靜態測驗網站：個人練習＋Firebase 教室同步（老師建立教室、學生輸入代碼加入、即時儀表板）＋Google 登入、學生歷史成績／錯題回顧、老師匯出成績 CSV、老師歷史成績（回看過去教室）、一人只能繳交一次（教室測驗）＋老師「允許重交」。使用 Firebase JS SDK（compat 版，固定版本 10.12.2：app、firestore、auth）。
 - `.nojekyll` — 讓 GitHub Pages 正確提供 `quiz.json` 等檔案。
 - `README.md` — this file: what the quiz is and how the live room works.
 - `quiz.json` — machine-readable data for all 82 questions: passage title and full passage text, question number, prompt / blank context, options A–D where applicable, correct answer, answer type (`multiple-choice`, `fill-in`, or `written`), and a short explanation for multiple-choice and fill-in answers. Fill-in questions 69, 70, 80, and 81 are split so each blank is a separate item, so there are 86 answer items for the 82 question numbers. Written questions 71 and 82 include a model answer.

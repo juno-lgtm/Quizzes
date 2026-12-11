@@ -88,6 +88,14 @@
   .history-item { width: 100%; text-align: left; background: #fff; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 12px 14px; margin: 8px 0; cursor: pointer; font-size: 1rem; }
   .history-item:hover { border-color: #0f766e; }
   .history-item b { color: #0f766e; }
+  .teacher-history-item { width: 100%; text-align: left; background: #fff; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 12px 14px; margin: 8px 0; cursor: pointer; font-size: 1rem; }
+  .teacher-history-item:hover { border-color: #0f766e; }
+  .teacher-history-item b { color: #0f766e; }
+  #th-detail-leaderboard, #th-detail-accuracy { overflow-x: auto; }
+  #th-detail-leaderboard table, #th-detail-accuracy table { min-width: 480px; }
+  .reset-btn { background: #fff; color: #b91c1c; border: 1.5px solid #b91c1c; border-radius: 8px; padding: 6px 10px; min-height: 36px; cursor: pointer; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+  .reset-btn:hover { background: #fef2f2; }
+  .reset-btn:disabled { opacity: .55; cursor: not-allowed; }
   @media (max-width: 600px) {
     header h1 { font-size: 1.25rem; }
     main { padding: 12px 10px 140px; }
@@ -126,6 +134,7 @@
         <button class="btn" id="google-login-btn" type="button">使用 Google 登入</button>
         <button class="btn btn-secondary hidden" id="google-logout-btn" type="button">登出</button>
         <button class="btn btn-secondary hidden" id="history-btn" type="button">我的歷史成績</button>
+        <button class="btn btn-secondary hidden" id="teacher-history-btn" type="button">老師歷史成績</button>
       </div>
       <p id="auth-status">尚未登入。</p>
       <p id="auth-error" class="error hidden"></p>
@@ -219,6 +228,37 @@
     </div>
   </section>
 
+  <!-- Teacher history screen -->
+  <section id="teacher-history-screen" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">老師歷史成績</h2>
+      <p>列出你開過的所有教室（最新在前）。點一下可以回看該次測驗的成績、排行榜、每題答對率和寫作題作答，也可以再匯出 CSV。已結束的教室也可以回看。</p>
+      <p><button class="btn btn-secondary" id="teacher-history-back-btn" type="button">回到首頁</button></p>
+      <p id="teacher-history-error" class="error hidden"></p>
+      <p id="teacher-history-note" class="hidden"></p>
+      <div id="teacher-history-list"><p>載入中…</p></div>
+    </div>
+    <div class="card hidden" id="teacher-history-detail-card">
+      <h2 style="margin-top:0" id="th-detail-title">教室成績</h2>
+      <p id="th-detail-meta"></p>
+      <p>
+        <button class="btn" id="th-export-csv-btn" type="button">匯出成績 CSV</button>
+        <button class="btn btn-secondary" id="th-detail-back-btn" type="button">回歷史清單</button>
+      </p>
+      <div class="stat-grid">
+        <div class="stat"><b id="th-stat-joined">0</b>已加入</div>
+        <div class="stat"><b id="th-stat-finished">0</b>已交卷</div>
+        <div class="stat"><b id="th-stat-avg">—</b>平均分（已交卷）</div>
+      </div>
+      <h3>排行榜</h3>
+      <div id="th-detail-leaderboard"><p>尚無學生加入。</p></div>
+      <h3>每題答對率</h3>
+      <div id="th-detail-accuracy"><p>尚無作答資料。</p></div>
+      <h3>寫作題作答（Q71、Q82，老師批改用）</h3>
+      <div id="th-detail-written"><p>尚無寫作題作答。</p></div>
+    </div>
+  </section>
+
   <!-- Quiz screen -->
   <section id="quiz-screen" class="hidden">
     <div id="topbar">
@@ -239,6 +279,12 @@
         <div class="student-line" id="student-line"></div>
         <div><span id="progress-text">已作答 0 / 86 題</span> · <span id="score-hint">自動計分 84 題（選擇題 76 ＋ 填空題 8），寫作題 2 題不計分</span></div>
         <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div id="submitted-banner" class="note hidden">
+        <strong>你已經繳交過這次測驗，不能重複繳交。</strong>
+        <span id="submitted-banner-text"></span>
+        <p style="margin:8px 0 0"><button class="btn btn-secondary" id="submitted-history-btn" type="button">查看我的歷史成績</button></p>
       </div>
 
       <div id="results" class="card">
@@ -307,6 +353,11 @@
   var attemptStartMs = null; // when the current attempt started (ms since epoch)
   var timerId = null;
   var passageCollapsed = {}; // passage id -> true/false (user choice kept across tab switches)
+  var submitting = false; // true while a submit is in flight (blocks double-click / rapid double-submit)
+  var alreadySubmitted = false; // student already submitted this room (one submission per quiz)
+  var thRoomCode = ''; // room code currently shown in the teacher history detail view
+  var thParticipants = [];
+  var thAnswers = [];
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -371,12 +422,15 @@
     var loginBtn = document.getElementById('google-login-btn');
     var logoutBtn = document.getElementById('google-logout-btn');
     var historyBtn = document.getElementById('history-btn');
+    var teacherHistoryBtn = document.getElementById('teacher-history-btn');
     if (currentUser) {
       status.textContent = '已登入：' + (currentUser.displayName || currentUser.email) + '（' + currentUser.email + '）'
         + (isTeacher(currentUser) ? ' · 老師帳號' : ' · 學生帳號');
       loginBtn.classList.add('hidden');
       logoutBtn.classList.remove('hidden');
       historyBtn.classList.remove('hidden');
+      if (isTeacher(currentUser)) teacherHistoryBtn.classList.remove('hidden');
+      else teacherHistoryBtn.classList.add('hidden');
       var nameInput = document.getElementById('student-name');
       if (nameInput && !nameInput.value && currentUser.displayName) nameInput.value = currentUser.displayName;
     } else {
@@ -384,6 +438,7 @@
       loginBtn.classList.remove('hidden');
       logoutBtn.classList.add('hidden');
       historyBtn.classList.add('hidden');
+      teacherHistoryBtn.classList.add('hidden');
     }
   }
   function googleLogin() {
@@ -597,8 +652,9 @@
     if (/[",]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
-  function participantScores(p) {
-    var list = answersCache.filter(function (a) { return a.participantId === p.id && a.correct !== null; });
+  function participantScores(p, ansList) {
+    var src = ansList || answersCache;
+    var list = src.filter(function (a) { return a.participantId === p.id && a.correct !== null; });
     var total = list.filter(function (a) { return a.correct; }).length;
     var cloze = list.filter(function (a) {
       var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
@@ -614,7 +670,14 @@
       reading: reading.filter(function (a) { return a.correct; }).length
     };
   }
-  function exportCSV() {
+  // exportCSV(code, parts, ans): defaults to the live teacher dashboard
+  // (current roomCode, participantsCache, answersCache). The teacher history
+  // detail view passes its own room code / lists so a past, ended room can
+  // be exported too.
+  function exportCSV(code, parts, ans) {
+    code = code || roomCode;
+    parts = parts || participantsCache;
+    ans = ans || answersCache;
     if (!isTeacher(currentUser)) {
       var el = document.getElementById('teacher-error');
       el.textContent = '只有老師帳號（' + TEACHER_EMAIL + '）可以匯出成績。請先用 Google 登入老師帳號。';
@@ -627,15 +690,15 @@
       // Written Q71/Q82 are blank here (ungraded); their text is in the Q71作答 / Q82作答 columns above.
       .concat(data.questions.map(function (q) { return 'Q' + labelFor(q); }));
     var rows = [header];
-    var sorted = participantsCache.slice().sort(function (a, b) {
+    var sorted = parts.slice().sort(function (a, b) {
       return String(a.classLabel || '').localeCompare(String(b.classLabel || ''), 'zh-TW')
         || (parseInt(a.seat, 10) - parseInt(b.seat, 10) || 0)
         || String(a.name || '').localeCompare(String(b.name || ''), 'zh-TW');
     });
     sorted.forEach(function (p) {
-      var sc = participantScores(p);
+      var sc = participantScores(p, ans);
       var byQ = {};
-      answersCache.filter(function (a) { return a.participantId === p.id; }).forEach(function (a) { byQ[a.questionId] = a; });
+      ans.filter(function (a) { return a.participantId === p.id; }).forEach(function (a) { byQ[a.questionId] = a; });
       var written = function (qid) {
         var a = byQ[qid];
         return a && (a.answer || '').trim() ? (a.answer || '').trim() : '未作答';
@@ -656,7 +719,7 @@
     var link = document.createElement('a');
     var stamp = new Date().toISOString().slice(0, 10);
     link.href = url;
-    link.download = 'Lesson8-BanDoh-成績-' + (roomCode || '教室') + '-' + stamp + '.csv';
+    link.download = 'Lesson8-BanDoh-成績-' + (code || '教室') + '-' + stamp + '.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -767,10 +830,15 @@
       var sorted = participantsCache.slice().sort(function (a, b) {
         return (b.score || 0) - (a.score || 0) || (b.answeredCount || 0) - (a.answeredCount || 0);
       });
-      lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th></tr>'
+      lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th><th>重交</th></tr>'
         + sorted.map(function (p, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 86</td><td>' + (p.score || 0) + ' / 84</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 86</td><td>' + (p.score || 0) + ' / 84</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td><td>' + (p.finished ? '<button type="button" class="reset-btn" data-reset-pid="' + esc(p.id) + '" data-reset-name="' + esc(p.name || '') + '">允許重交</button>' : '') + '</td></tr>';
         }).join('') + '</table>';
+      lb.querySelectorAll('[data-reset-pid]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          resetStudentSubmission(btn.getAttribute('data-reset-pid'), btn.getAttribute('data-reset-name'));
+        });
+      });
     }
     var acc = document.getElementById('accuracy');
     if (!answersCache.length) { acc.innerHTML = '<p>尚無作答資料。</p>'; }
@@ -797,6 +865,175 @@
       }).join('');
     }
   }
+  // --- Teacher reset: allow one student to submit again --------------------
+  // Clears the student's finished flag for this room and deletes their
+  // answers in the room, so they can submit once again (e.g. after a
+  // mistaken submit). The student must rejoin / refresh the quiz page to
+  // see the unlocked quiz. Note: the attempt already saved to the student's
+  // own history (users/{uid}/attempts) stays there — only the teacher's
+  // room record is reset; a new submit will add a second history record.
+  function resetStudentSubmission(pid, name) {
+    if (!isTeacher(currentUser)) return;
+    if (!db || !roomCode || !pid) return;
+    if (!window.confirm('確定要讓「' + (name || pid) + '」重新繳交嗎？他的本次作答會被清除，要重新作答、重新交卷。')) return;
+    var pRef = roomRef(roomCode).collection('participants').doc(pid);
+    roomRef(roomCode).collection('answers').where('participantId', '==', pid).get()
+      .then(function (snap) {
+        var batch = db.batch();
+        snap.forEach(function (d) { batch.delete(d.ref); });
+        batch.update(pRef, {
+          finished: false,
+          finishedAt: firebase.firestore.FieldValue.delete(),
+          score: 0,
+          answeredCount: 0,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        return batch.commit();
+      })
+      .catch(function (e) {
+        var el = document.getElementById('teacher-error');
+        el.textContent = '允許重交失敗：' + e.message;
+        el.classList.remove('hidden');
+      });
+  }
+
+  // --- Teacher history (past rooms) -----------------------------------------
+  // Rooms are found by teacherUid first, then teacherEmail; rooms created
+  // before Google login existed have neither, so as a last resort the
+  // teacher is shown all rooms (she is the only teacher account).
+  // Queries use a single where() and sort client-side, so no Firestore
+  // composite index is needed.
+  var teacherHistoryRooms = [];
+  function loadTeacherHistory() {
+    var list = document.getElementById('teacher-history-list');
+    var note = document.getElementById('teacher-history-note');
+    var errEl = document.getElementById('teacher-history-error');
+    errEl.classList.add('hidden'); errEl.textContent = '';
+    note.classList.add('hidden'); note.textContent = '';
+    if (!currentUser || !isTeacher(currentUser) || !db) { list.innerHTML = '<p>請先用 Google 登入老師帳號。</p>'; return; }
+    list.innerHTML = '<p>載入中…</p>';
+    var byUid = db.collection('rooms').where('teacherUid', '==', currentUser.uid).limit(50).get();
+    byUid.then(function (snap) {
+      if (!snap.empty) return { docs: snap.docs, fallback: false };
+      return db.collection('rooms').where('teacherEmail', '==', currentUser.email).limit(50).get()
+        .then(function (snap2) {
+          if (!snap2.empty) return { docs: snap2.docs, fallback: false };
+          return db.collection('rooms').limit(50).get().then(function (snap3) {
+            return { docs: snap3.docs, fallback: true };
+          });
+        });
+    }).then(function (res) {
+      teacherHistoryRooms = res.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      teacherHistoryRooms.sort(function (a, b) {
+        var da = tsToDate(a.createdAt) || new Date(0);
+        var dbb = tsToDate(b.createdAt) || new Date(0);
+        return dbb - da;
+      });
+      if (res.fallback && teacherHistoryRooms.length) {
+        note.textContent = '注意：以下教室無法確認建立者（Google 登入之前開的教室沒有記錄老師帳號），所以列出全部教室；你是唯一的老師帳號，正常來說這些都是你開的。';
+        note.classList.remove('hidden');
+      }
+      if (!teacherHistoryRooms.length) { list.innerHTML = '<p>還沒有開過教室。建立教室後會自動出現在這裡。</p>'; return; }
+      var jobs = teacherHistoryRooms.map(function (r) {
+        return db.collection('rooms').doc(r.id).collection('participants').get()
+          .then(function (psnap) {
+            var parts = psnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+            var fin = parts.filter(function (p) { return p.finished; });
+            r._joined = parts.length;
+            r._finished = fin.length;
+            r._avg = fin.length ? (fin.reduce(function (a, p) { return a + (p.score || 0); }, 0) / fin.length) : null;
+          })
+          .catch(function () { r._joined = 0; r._finished = 0; r._avg = null; });
+      });
+      return Promise.all(jobs).then(function () {
+        list.innerHTML = '';
+        teacherHistoryRooms.forEach(function (r) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'teacher-history-item';
+          b.innerHTML = '<b>教室 ' + esc(r.code || r.id) + '</b> · ' + esc(statusLabel(r.status || 'lobby'))
+            + ' · ' + esc(fmtDate(r.createdAt, null))
+            + '<br>已加入 ' + r._joined + ' 人 · 已交卷 ' + r._finished + ' 人 · 平均分 '
+            + (r._avg == null ? '—' : r._avg.toFixed(1) + ' / 84');
+          b.addEventListener('click', function () { openTeacherHistoryRoom(r.code || r.id); });
+          list.appendChild(b);
+        });
+      });
+    }).catch(function (e) {
+      errEl.textContent = '讀取老師歷史成績失敗：' + e.message;
+      errEl.classList.remove('hidden');
+      list.innerHTML = '<p>無法載入歷史教室。</p>';
+    });
+  }
+  function openTeacherHistoryRoom(code) {
+    if (!db) return;
+    thRoomCode = code;
+    document.getElementById('teacher-history-detail-card').classList.remove('hidden');
+    document.getElementById('th-detail-title').textContent = '教室 ' + code + ' 的成績';
+    document.getElementById('th-detail-leaderboard').innerHTML = '<p>載入中…</p>';
+    document.getElementById('th-detail-accuracy').innerHTML = '<p>載入中…</p>';
+    document.getElementById('th-detail-written').innerHTML = '<p>載入中…</p>';
+    var roomDoc = db.collection('rooms').doc(code).get();
+    var partsP = db.collection('rooms').doc(code).collection('participants').get();
+    var ansP = db.collection('rooms').doc(code).collection('answers').get();
+    Promise.all([roomDoc, partsP, ansP]).then(function (res) {
+      var room = res[0].exists ? res[0].data() : {};
+      thParticipants = res[1].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      thAnswers = res[2].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      document.getElementById('th-detail-meta').textContent =
+        '建立時間：' + fmtDate(room.createdAt, null) + ' · 狀態：' + statusLabel(room.status || 'lobby')
+        + ' · 老師：' + (room.teacherName || '');
+      renderTeacherHistoryDetail();
+      document.getElementById('teacher-history-detail-card').scrollIntoView({ behavior: 'smooth' });
+    }).catch(function (e) {
+      var errEl = document.getElementById('teacher-history-error');
+      errEl.textContent = '讀取教室成績失敗：' + e.message;
+      errEl.classList.remove('hidden');
+    });
+  }
+  function renderTeacherHistoryDetail() {
+    document.getElementById('th-stat-joined').textContent = thParticipants.length;
+    var finished = thParticipants.filter(function (p) { return p.finished; });
+    document.getElementById('th-stat-finished').textContent = finished.length;
+    document.getElementById('th-stat-avg').textContent = finished.length
+      ? (finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length).toFixed(1) + ' / 84'
+      : '—';
+    var lb = document.getElementById('th-detail-leaderboard');
+    if (!thParticipants.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
+    else {
+      var sorted = thParticipants.slice().sort(function (a, b) {
+        return (b.score || 0) - (a.score || 0) || (b.answeredCount || 0) - (a.answeredCount || 0);
+      });
+      lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th></tr>'
+        + sorted.map(function (p, i) {
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 86</td><td>' + (p.score || 0) + ' / 84</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td></tr>';
+        }).join('') + '</table>';
+    }
+    var acc = document.getElementById('th-detail-accuracy');
+    if (!thAnswers.length) { acc.innerHTML = '<p>尚無作答資料。</p>'; }
+    else {
+      acc.innerHTML = '<table><tr><th>題號</th><th>作答人數</th><th>答對率</th></tr>'
+        + data.questions.filter(function (q) { return q.answer_type !== 'written'; }).map(function (q) {
+          var list = thAnswers.filter(function (a) { return a.questionId === q.id && a.correct !== null; });
+          if (!list.length) return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>0</td><td>—</td></tr>';
+          var ok = list.filter(function (a) { return a.correct; }).length;
+          return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>' + list.length + '</td><td>' + Math.round(ok / list.length * 100) + '%（' + ok + '/' + list.length + '）</td></tr>';
+        }).join('') + '</table>';
+    }
+    var wl = document.getElementById('th-detail-written');
+    var written = thAnswers.filter(function (a) {
+      var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
+      return q && q.answer_type === 'written' && (a.answer || '').trim() !== '';
+    });
+    if (!written.length) { wl.innerHTML = '<p>尚無寫作題作答。</p>'; }
+    else {
+      wl.innerHTML = written.map(function (a) {
+        var p = thParticipants.find(function (pp) { return pp.id === a.participantId; });
+        var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
+        return '<div class="card" style="margin-bottom:10px"><strong>Q' + esc(labelFor(q)) + ' · ' + esc(p ? p.name : a.participantId) + '</strong><p>' + esc(a.answer) + '</p><p>參考答案：' + esc(q.model_answer || '') + '</p></div>';
+      }).join('');
+    }
+  }
+
   document.getElementById('create-room-btn').addEventListener('click', function () {
     var who = requireName();
     if (!who) return;
@@ -835,6 +1072,14 @@
     var lobby = document.getElementById('lobby-card');
     var body = document.getElementById('quiz-body');
     if (mode !== 'student') { lobby.classList.add('hidden'); body.classList.remove('hidden'); return; }
+    // Already submitted: show the submitted view (score + read-only answers),
+    // never the lobby or a fresh quiz, whatever the room status is.
+    if (alreadySubmitted) {
+      lobby.classList.add('hidden');
+      body.classList.remove('hidden');
+      document.getElementById('submit-bar').classList.add('hidden');
+      return;
+    }
     if (roomStatus === 'live') {
       lobby.classList.add('hidden');
       body.classList.remove('hidden');
@@ -851,6 +1096,32 @@
         roomStatus === 'ended' ? '老師已結束本次測驗，謝謝參與。' : '老師還沒開始測驗，這個頁面會自動更新，請不要關掉。';
     }
   }
+  // --- One submission per student per room --------------------------------
+  // A student is identified by Google uid. Rejoining the same room reuses
+  // their participant record (no duplicate rows); if they already finished,
+  // they get a read-only submitted view instead of a fresh quiz.
+  function lockAnswers() {
+    document.querySelectorAll('#passages input, #passages textarea').forEach(function (el) { el.disabled = true; });
+    document.getElementById('submit-btn').disabled = true;
+    document.getElementById('submit-btn-2').disabled = true;
+  }
+  function loadSubmittedView() {
+    return roomRef(roomCode).collection('answers').where('participantId', '==', participantId).get()
+      .then(function (snap) {
+        answers = {};
+        snap.forEach(function (d) {
+          var a = d.data();
+          if (a.questionId) answers[a.questionId] = a.answer || '';
+        });
+        enterQuiz();
+        renderScoreCard();
+        showFeedback();
+        lockAnswers();
+        document.getElementById('submitted-banner').classList.remove('hidden');
+        document.getElementById('submitted-banner-text').textContent = '你的分數是 ' + gradedScore() + ' / ' + gradedTotal() + '，作答內容在下方，僅供查看。';
+        updateStudentView();
+      });
+  }
   document.getElementById('join-room-btn').addEventListener('click', function () {
     var who = requireName();
     if (!who) return;
@@ -864,12 +1135,37 @@
     }
     codeErr.classList.add('hidden');
     if (!initFirebase()) return;
+    alreadySubmitted = false;
     roomRef(code).get().then(function (snap) {
-      if (!snap.exists) { setFbError('找不到這個教室代碼，請再確認一次。'); return; }
-      var st = snap.data().status;
-      if (st === 'ended') { setFbError('這個教室的測驗已經結束，請向老師索取新的教室。'); return; }
+      if (!snap.exists) { setFbError('找不到這個教室代碼，請再確認一次。'); return null; }
       roomCode = code;
-      roomStatus = st || 'lobby';
+      roomStatus = snap.data().status || 'lobby';
+      // Look for this student's existing record in the room (by Google uid).
+      return roomRef(code).collection('participants').where('uid', '==', currentUser.uid).limit(1).get();
+    }).then(function (qsnap) {
+      if (!qsnap) return; // room not found; error already shown
+      if (!qsnap.empty) {
+        var doc = qsnap.docs[0];
+        participantId = doc.id;
+        var pdata = doc.data();
+        if (pdata.finished) {
+          // Already submitted this quiz (even if the room has since ended):
+          // show the submitted view, never a fresh quiz.
+          alreadySubmitted = true;
+          submitted = true;
+          return loadSubmittedView();
+        }
+        // Not finished yet: rejoin with the same record (updates name/class/seat).
+        if (roomStatus === 'ended') { setFbError('這個教室的測驗已經結束，請向老師索取新的教室。'); roomCode = ''; return; }
+        return roomRef(code).collection('participants').doc(participantId).set({
+          name: who.name,
+          classLabel: who.cls || '',
+          seat: who.seat || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      }
+      // First time joining this room.
+      if (roomStatus === 'ended') { setFbError('這個教室的測驗已經結束，請向老師索取新的教室。'); roomCode = ''; return; }
       participantId = genParticipantId();
       try { localStorage.setItem('l8-firebase-student', JSON.stringify({ roomCode: roomCode, participantId: participantId, name: who.name })); } catch (e) {}
       return roomRef(code).collection('participants').doc(participantId).set({
@@ -885,8 +1181,7 @@
       });
     }).then(function () {
       if (!roomCode) return;
-      enterQuiz();
-      updateStudentView();
+      if (!alreadySubmitted) { enterQuiz(); updateStudentView(); }
       unsubs.push(roomRef(roomCode).onSnapshot(function (snap) {
         if (!snap.exists) return;
         var s = snap.data().status || 'lobby';
@@ -990,6 +1285,7 @@
   function bindInputs() {
     document.querySelectorAll('#passages input[type="radio"]').forEach(function (el) {
       el.addEventListener('change', function () {
+        if (submitted) return; // locked after submitting (one submission per quiz)
         var qid = el.name.replace(/^q-/, '');
         answers[qid] = el.value;
         updateProgress(); renderTabs();
@@ -998,6 +1294,7 @@
     });
     document.querySelectorAll('#passages input[type="text"], #passages textarea').forEach(function (el) {
       el.addEventListener('input', function () {
+        if (submitted) return; // locked after submitting (one submission per quiz)
         var qid = el.getAttribute('data-qid');
         answers[qid] = el.value;
         updateProgress(); renderTabs();
@@ -1098,9 +1395,7 @@
     });
   }
 
-  function submitAll() {
-    submitted = true;
-    stopTimer(); // freeze the elapsed time in the top bar
+  function renderScoreCard() {
     var graded = data.questions.filter(function (q) { return q.answer_type !== 'written'; });
     var correct = graded.filter(function (q) { return isCorrect(q); }).length;
     var cloze = graded.filter(function (q) { return q.number >= 1 && q.number <= 60; });
@@ -1114,21 +1409,82 @@
     document.getElementById('score-breakdown').textContent =
       '克漏字 Q1–60：' + clozeCorrect + ' / ' + cloze.length + '　·　閱讀測驗自動計分題 Q61–82：' + readingCorrect + ' / ' + reading.length;
     document.getElementById('results').classList.add('show');
+  }
+
+  function doSubmit() {
+    submitted = true;
+    stopTimer(); // freeze the elapsed time in the top bar
+    renderScoreCard();
     showFeedback();
     document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
     saveAttempt(); // solo (if logged in) and live: saves to users/{uid}/attempts
     if (mode === 'student') {
+      alreadySubmitted = true;
       updateParticipantDoc({ finished: true, finishedAt: firebase.firestore.FieldValue.serverTimestamp() });
       data.questions.forEach(function (q) { saveAnswer(q); });
+      lockAnswers();
+      document.getElementById('submitted-banner').classList.remove('hidden');
+      document.getElementById('submitted-banner-text').textContent = '已繳交，成績如上。需要修改請找老師按「允許重交」。';
     }
+    // Release the double-click lock shortly after; a deliberate later click
+    // in solo practice may submit again (practice can be retaken), but a
+    // live student is blocked by the submitted / alreadySubmitted flags.
+    setTimeout(function () { submitting = false; }, 1500);
+  }
+
+  function submitAll() {
+    // (a) Double-click / rapid double-submit: ignore while one submit is in flight.
+    if (submitting) return;
+    // (b) One submission per student per room: refuse a second submit.
+    if (mode === 'student' && (submitted || alreadySubmitted)) {
+      document.getElementById('submitted-banner').classList.remove('hidden');
+      document.getElementById('submitted-banner-text').textContent = '你已經繳交過這次測驗，不能重複繳交。需要修改請找老師按「允許重交」。';
+      return;
+    }
+    if (mode === 'student' && db && roomCode && participantId) {
+      // Re-check the server record before saving: the student may have
+      // already submitted from another device / tab.
+      submitting = true;
+      roomRef(roomCode).collection('participants').doc(participantId).get()
+        .then(function (snap) {
+          if (snap.exists && snap.data().finished) {
+            submitted = true;
+            alreadySubmitted = true;
+            renderScoreCard();
+            showFeedback();
+            lockAnswers();
+            document.getElementById('submitted-banner').classList.remove('hidden');
+            document.getElementById('submitted-banner-text').textContent = '你已經繳交過這次測驗，不能重複繳交。需要修改請找老師按「允許重交」。';
+            submitting = false;
+          } else {
+            doSubmit();
+          }
+        })
+        .catch(function () { doSubmit(); });
+      return;
+    }
+    submitting = true;
+    doSubmit();
   }
 
   function resetAll() {
+    // A live student who already submitted cannot retake from this page;
+    // only the teacher's 「允許重交」 unlocks them (then they rejoin).
+    if (mode === 'student' && alreadySubmitted) {
+      document.getElementById('submitted-banner').classList.remove('hidden');
+      document.getElementById('submitted-banner-text').textContent = '你已經繳交過這次測驗，不能重複繳交。需要修改請找老師按「允許重交」。';
+      return;
+    }
     answers = {};
     submitted = false;
+    submitting = false;
+    alreadySubmitted = false;
     resetTimer();
     startTimer(); // a fresh attempt starts timing again immediately
     document.getElementById('results').classList.remove('show');
+    document.getElementById('submitted-banner').classList.add('hidden');
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn-2').disabled = false;
     renderTabs(); renderPassages();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1138,6 +1494,30 @@
   document.getElementById('history-btn').addEventListener('click', function () {
     if (!currentUser) { googleLogin(); return; }
     document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('history-screen').classList.remove('hidden');
+    document.getElementById('history-detail-card').classList.add('hidden');
+    loadHistory();
+  });
+  document.getElementById('teacher-history-btn').addEventListener('click', function () {
+    if (!currentUser || !isTeacher(currentUser)) { googleLogin(); return; }
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('teacher-history-screen').classList.remove('hidden');
+    document.getElementById('teacher-history-detail-card').classList.add('hidden');
+    loadTeacherHistory();
+  });
+  document.getElementById('teacher-history-back-btn').addEventListener('click', function () {
+    document.getElementById('teacher-history-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+  });
+  document.getElementById('th-detail-back-btn').addEventListener('click', function () {
+    document.getElementById('teacher-history-detail-card').classList.add('hidden');
+  });
+  document.getElementById('th-export-csv-btn').addEventListener('click', function () {
+    exportCSV(thRoomCode, thParticipants, thAnswers);
+  });
+  document.getElementById('submitted-history-btn').addEventListener('click', function () {
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('submit-bar').classList.add('hidden');
     document.getElementById('history-screen').classList.remove('hidden');
     document.getElementById('history-detail-card').classList.add('hidden');
     loadHistory();

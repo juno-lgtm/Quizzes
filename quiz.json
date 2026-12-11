@@ -1,0 +1,1611 @@
+{
+  "title": "Lesson 8 Ban-Doh — Digital Quiz",
+  "lesson": "Lesson 8 Ban-Doh",
+  "source": "L8_Cloze_Tests_Student__2___1.docx (Integrated Cloze Tests and Reading Comprehension)",
+  "source_note": "The source worksheet had no answer key. Correct answers and explanations were worked out from the passages.",
+  "total_question_numbers": 82,
+  "total_answer_items": 86,
+  "counts": {
+    "multiple_choice": 76,
+    "fill_in": 8,
+    "written": 2
+  },
+  "scoring_note": "Questions 1-60 are the cloze tests (the original worksheet scored these out of 60). Questions 61-82 are reading comprehension. Questions 71 and 82 are written answers for teacher review and are not auto-graded. Fill-in questions 69 and 80 each have three blanks, counted as separate items here, so there are 86 answer items for 82 question numbers.",
+  "passages": [
+    {
+      "id": "passage-1",
+      "number": 1,
+      "title": "My First Ban-Doh",
+      "section": "Integrated Cloze Tests",
+      "questions": "1-10",
+      "text": "Before I came to Taiwan as an [1] _____ student from Germany, I had never heard of ban-doh. Last month, my host family invited me to a wedding banquet in their [2] _____ in Minxiong. [3] _____ arriving, I was surprised to see that the whole street had been turned into an outdoor restaurant. There were dozens of round tables [4] _____ under a huge red tent, and loud music was coming from a stage nearby. A team of cooks was busy in a temporary kitchen set up on the sidewalk, and the smell of garlic and fried shallots filled the air.\n\nEach guest sat [5] _____ a round table with nine other people. Dish after dish arrived: a delicious- [6] _____ cold platter, steaming fish soup, and a whole roasted duck, followed by sticky rice and sweet red-bean soup. Some guests ate quietly, while [7] _____ talked and laughed so loudly that I could hardly hear my host father. He explained that ban-doh [8] _____ in farming villages long ago, when neighbors cooked together to celebrate weddings and festivals.\n\nWhat impressed me most was the [9] _____ among the neighbors. Aunties washed dishes, uncles carried tables, and even the children helped out. Toward the end of the meal, everyone packed the [10] _____ into plastic bags and containers to take home. My host mother laughed and said, \"In Taiwan, we never waste good food.\"\n\nThe ban-doh more than lived up to my expectations. It opened my eyes to a side of Taiwan that no guidebook could show me. It was not just a meal; it was a celebration of community and togetherness. Next time, I hope to help out in the kitchen myself."
+    },
+    {
+      "id": "passage-2",
+      "number": 2,
+      "title": "Für Elise and the Garbage Truck",
+      "section": "Integrated Cloze Tests",
+      "questions": "11-20",
+      "text": "Many foreigners living in Taiwan say that one of the most surprising [11] _____ of daily life is the garbage truck. Every evening, at around the same time, a familiar tune fills the air. [12] _____ hearing Beethoven's \"Für Elise\" or \"A Maiden's Prayer,\" people rush out of their homes, [13] _____ bags of trash in their hands. There are no garbage cans on the street, so residents must meet the truck in person.\n\nWhen Sarah, a teacher from Canada, first moved to Chiayi, she had no idea what the music meant. Out of [14] _____, she followed her neighbors down the street. To her surprise, she found a crowd of people [15] _____ for the truck. Some chatted with friends, while [16] _____ checked their phones. An [17] _____ neighbor who had lived on the street for sixty years even showed Sarah how to separate food waste from recyclables.\n\n\"In my country, trash is picked up once a week, and you never see your neighbors,\" Sarah said. \"Here, it is a social [18] _____. I've met more neighbors at the garbage truck than anywhere else.\"\n\nTaiwan's system did not appear overnight. In the 1990s, the island had a serious trash problem, and its landfills were almost full. To solve it, the government asked everyone to [19] _____ by sorting their trash and taking it directly to the trucks. Today, Taiwan has one of the highest recycling rates in the world.\n\nFor Sarah, the daily trip has become a pleasant routine. \"It takes only five minutes,\" she said. She [20] _____ that it makes her feel like part of the community. She even plans to take part in a neighborhood cleanup next month."
+    },
+    {
+      "id": "passage-3",
+      "number": 3,
+      "title": "Darts, Shrimp, and Night-Market Fun",
+      "section": "Integrated Cloze Tests",
+      "questions": "21-30",
+      "text": "On weekend nights, Taiwan's night markets are crowded with locals and tourists [21] _____ slowly from stall to stall. Besides the snacks, the markets offer a wide variety of games, and two of the most popular are balloon shooting and shrimp fishing. The air is filled with the smell of stinky tofu and grilled sausages.\n\nAt a balloon-shooting stall, there are rows of colorful balloons [22] _____ to a wall. Players pay about NT$100 for a few darts and try to pop as many as they can. Some aim carefully, [23] _____ others simply throw as fast as possible. Prizes range from cheap key chains to giant stuffed animals, but most players walk away with something small.\n\nShrimp fishing is more [24] _____. Players sit by a pool and use a simple rod to catch live shrimp. Patience is the key. [25] _____ catching a shrimp, players can ask the staff to grill it on the spot with salt. Many people say the [26] _____-looking grilled shrimp taste better because they caught them themselves. Some stalls even provide small stools so that elderly players can sit comfortably.\n\nThese games have recently become popular on social media. Because the [27] _____ between stall owners is fierce, many owners now invent creative challenges to attract young customers. Some players film their attempts and share them online, [28] _____ to get thousands of views. Short videos of players trying to win a giant teddy bear often go viral.\n\nHowever, not everyone is a fan. Animal lovers worry that shrimp fishing is cruel, so some vendors now [29] _____ plastic toys as prizes instead of live animals. Still, whether you [30] _____ these games or just watch, they are an authentic part of night-market culture."
+    },
+    {
+      "id": "passage-4",
+      "number": 4,
+      "title": "When the Ground Shook",
+      "section": "Integrated Cloze Tests",
+      "questions": "31-40",
+      "text": "Taiwan sits on the edge of two tectonic plates, so earthquakes are part of life here. For many foreigners, though, the first one can be terrifying. Tom, an engineer from the UK, still remembers his first big quake. It [31] _____ at two in the morning and woke him with a loud rattling sound. [32] _____ by the shaking, he jumped out of bed and ran outside in his pajamas. To his surprise, there were already many neighbors [33] _____ on the street, calmly checking their phones for news. Some looked worried, [34] _____ others joked about the noise.\n\nA few days later, Tom's office held an earthquake drill. He learned that the safest thing to do is \"Drop, Cover, and Hold On\": get down, take [35] _____ under a sturdy table, and wait until the shaking stops. Running outside during a quake can be dangerous because of falling glass and signs.\n\nTaiwan has learned hard lessons from the past. The 921 Earthquake in 1999 killed more than 2,400 people, and since then, building rules have become much stricter. Phones now receive loud alerts before strong shaking arrives. After the 2024 Hualien earthquake, Tom volunteered at a [36] _____ shelter for families whose homes had been damaged. He was moved by the [37] _____ of everyone involved. Volunteers [38] _____ hot meals and blankets, while local stores donated bottled water. Young people helped [39] _____ residents who could not walk on their own. Even the shelter tents were well organized, with a private space for each family.\n\n\"I came to Taiwan for work,\" Tom said, \"but I stayed because of the people. Their [40] _____ in hard times is something I'll never forget.\""
+    },
+    {
+      "id": "passage-5",
+      "number": 5,
+      "title": "Lights, Lanterns, and Rockets",
+      "section": "Integrated Cloze Tests",
+      "questions": "41-50",
+      "text": "The Lantern Festival, which falls on the fifteenth day of the first lunar month, marks the end of the Chinese New Year celebrations. Nobody knows exactly how the festival [41] _____, but there are several stories about its [42] _____. One legend says that in ancient times, villagers carried [43] _____ and hung red lanterns to trick an angry god into thinking their village was already on fire. Others believe the festival began as a [44] _____ ceremony to honor the gods and pray for a good harvest.\n\nToday, the festival is one of Taiwan's biggest [45] _____. Every year, the Taiwan Lantern Festival [46] _____ in a different city, attracting millions of visitors. There are giant lanterns [47] _____ with LED lights, some as tall as a five-story building. Each year, the main lantern is designed around the animal of the Chinese zodiac. Streets near the main area are closed to [48] _____, so only pedestrians can enter.\n\nBesides admiring lanterns, people across Taiwan enjoy other local traditions. In Pingxi, visitors write wishes on sky lanterns and release them into the night sky. The glowing lanterns floating upward are a beautiful sight, although some people worry about the trash they leave behind in the mountains. In Yanshui, brave crowds [49] _____ part in the famous \"beehive fireworks,\" wearing helmets and thick clothes. [50] _____ about the flying rockets, some tourists watch from a safe distance, while others jump right into the action.\n\nWhether you prefer quiet wishes or loud fireworks, the Lantern Festival is a perfect way to experience the spirit of Taiwan. Just remember to plan ahead, because the trains and roads are always packed."
+    },
+    {
+      "id": "passage-6",
+      "number": 6,
+      "title": "Food Is Not Trash",
+      "section": "Integrated Cloze Tests",
+      "questions": "51-60",
+      "text": "Every night, bakeries and restaurants across Taiwan throw away food that is still perfectly safe to eat. [51] _____ by this waste, Kevin, a senior high student in Chiayi, decided to do something about it. He got the idea one evening when he saw a bakery owner throwing away dozens of bread rolls. Working with two classmates, he designed an app that uses AI to connect shops that have [52] _____ with people who want them.\n\nThe idea is simple. [53] _____ closing their shops, owners take a photo of the food they have not sold. The AI then [54] _____ the food into categories, estimates its value, and posts it on the app at a lower price. Users nearby receive a message and can pick up the food within an hour. There are now over fifty shops [55] _____ the app in Kevin's neighborhood.\n\nTo make the app more eco-friendly, Kevin asks users to bring their own [56] _____ and utensils instead of using plastic bags. Some users were unhappy at first, [57] _____ others welcomed the change. \"I downloaded the app out of [58] _____,\" said one university student. \"Now I use it almost every day.\"\n\nThe project has not been easy. Kevin and his team had to [59] _____ with shop owners, who were worried that cheap food would hurt their business. After weeks of discussion, they finally [60] _____ a decision: the app would only show food during the last hour before closing.\n\nKevin hopes the app will change how people think about leftovers. \"Food is not trash,\" he says. \"It just needs a second chance.\" His next goal is to bring the app to night markets, where many stalls have food left over at the end of the night."
+    },
+    {
+      "id": "passage-7",
+      "number": 7,
+      "title": "Taiwan Can Help",
+      "section": "Reading Comprehension (GSAT & TOEFL style)",
+      "questions": "61-71",
+      "text": "Paragraph 1: In early 2020, as COVID-19 spread around the world, hospitals in many countries ran short of face masks. [A] Taiwan, which had quickly added dozens of new production lines, was soon producing more than ten million masks a day. [B] On April 1, 2020, the government announced that it would donate ten million masks to the United States, European countries, and its diplomatic allies. [C] The donations came with a simple slogan: \"Taiwan Can Help.\" [D]\n\nParagraph 2: Ordinary citizens took part, too. Under a program called \"Taiwan Can Help, Health for All,\" people could give up part of their own mask rations so that the masks could be sent overseas. Within 24 hours, more than 120,000 people had joined, donating over one million masks. By the middle of the year, Taiwan had sent tens of millions of masks to frontline workers around the world.\n\nParagraph 3: The spirit of \"Taiwan Can Help\" goes beyond masks. When a powerful earthquake struck Turkey in February 2023, Taiwan sent 130 rescuers and five rescue dogs within days. Many team members remembered that in 1999, Turkey had been one of the first countries to send rescuers to Taiwan after the 921 Earthquake. According to Turkish media, the Taiwanese team arrived with a message: \"We are here as a thank you for 1999.\"\n\nParagraph 4: Yet Taiwan's ability to help does not always bring it a seat at the table. Taiwan attended the World Health Assembly (WHA), the World Health Organization's yearly decision-making meeting, as an observer from 2009 to 2016, but it has not been invited since 2017. China, which considers Taiwan part of its territory, argues that Taiwan's participation must follow its \"one-China principle.\" Taiwan and its supporters, on the other hand, say that diseases do not stop at borders and that health should not be political. In May 2026, Taiwan was left out for the tenth year in a row.\n\nParagraph 5: For this reason, many Taiwanese see international visibility as more than a matter of pride. Every donation, rescue mission, and medical exchange is a chance to show the world what Taiwan can offer. Supporters of the campaign argue that helping others is not about getting something in exchange; it is about being a good neighbor in the global community."
+    },
+    {
+      "id": "passage-8",
+      "number": 8,
+      "title": "The Chipmaker the World Depends On",
+      "section": "Reading Comprehension (GSAT & TOEFL style)",
+      "questions": "72-82",
+      "text": "Paragraph 1: Look inside almost any smartphone, laptop, or AI server, and there is a good chance you will find a chip made in Taiwan. Most of these chips come from one company: Taiwan Semiconductor Manufacturing Company, better known as TSMC. Although few people outside the tech world knew its name twenty years ago, TSMC is now one of the most valuable companies on Earth.\n\nParagraph 2: TSMC's success originated in a simple but bold idea. When Morris Chang founded the company in Hsinchu in 1987, most chip companies both designed and made their own chips. Chang believed that many companies would prefer to focus on design and leave manufacturing to someone else. TSMC would make chips for them in exchange for a fee and would never compete with its customers by selling its own products. This \"foundry\" model allowed companies such as Apple, Nvidia, and AMD to grow without building their own factories, which can now cost more than twenty billion U.S. dollars each.\n\nParagraph 3: Today, TSMC controls about three-quarters of the global contract chipmaking market, according to the research firm Counterpoint. Its lead is even greater in the most advanced chips, which power AI systems and high-end phones. As demand for AI has exploded, TSMC's factories in Hsinchu, Taichung, Tainan, and Kaohsiung have been running at full speed.\n\nParagraph 4: However, this success brings both pride and worry. [A] Because so much of the world's chip supply is concentrated in one place, any disaster in Taiwan — an earthquake, a drought, or a political crisis — could cause shortages around the globe. [B] Some people believe this makes Taiwan's chip industry a \"silicon shield\" that gives the world a reason to keep the island safe; others doubt that chips alone can guarantee its security. [C] To reduce such risks, TSMC has begun building factories abroad. [D] Its plant in Arizona has started producing chips for Apple and Nvidia, a factory in Kumamoto, Japan, began mass production at the end of 2024, and another is under construction in Dresden, Germany.\n\nParagraph 5: These overseas projects have not been easy. Building costs are higher, and finding skilled workers has been a challenge. Still, the company's most advanced research remains in Taiwan. For many Taiwanese, TSMC has become more than a business; it is a symbol of how a small island can play a giant role in the modern world."
+    }
+  ],
+  "questions": [
+    {
+      "id": "1",
+      "number": 1,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "Before I came to Taiwan as an _____ student from Germany, I had never heard of ban-doh.",
+      "options": {
+        "A": "occupation",
+        "B": "arrangement",
+        "C": "exchange",
+        "D": "expectation"
+      },
+      "correct_answer": "C",
+      "correct_text": "exchange",
+      "explanation": "An 'exchange student' is a student studying in another country on an exchange programme.",
+      "model_answer": null
+    },
+    {
+      "id": "2",
+      "number": 2,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "Last month, my host family invited me to a wedding banquet in their _____ in Minxiong.",
+      "options": {
+        "A": "neighborhood",
+        "B": "vehicle",
+        "C": "utensil",
+        "D": "container"
+      },
+      "correct_answer": "A",
+      "correct_text": "neighborhood",
+      "explanation": "The banquet was in the family's neighbourhood / local area in Minxiong.",
+      "model_answer": null
+    },
+    {
+      "id": "3",
+      "number": 3,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "_____ arriving, I was surprised to see that the whole street had been turned into an outdoor restaurant.",
+      "options": {
+        "A": "Instead of",
+        "B": "In spite of",
+        "C": "According to",
+        "D": "Upon"
+      },
+      "correct_answer": "D",
+      "correct_text": "Upon",
+      "explanation": "'Upon arriving' = as soon as / when he arrived.",
+      "model_answer": null
+    },
+    {
+      "id": "4",
+      "number": 4,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "There were dozens of round tables _____ under a huge red tent.",
+      "options": {
+        "A": "arranging",
+        "B": "arranged",
+        "C": "to arrange",
+        "D": "arrange"
+      },
+      "correct_answer": "B",
+      "correct_text": "arranged",
+      "explanation": "Reduced relative clause: tables (which were) arranged under the tent — past participle.",
+      "model_answer": null
+    },
+    {
+      "id": "5",
+      "number": 5,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "Each guest sat _____ a round table with nine other people.",
+      "options": {
+        "A": "of",
+        "B": "at",
+        "C": "for",
+        "D": "into"
+      },
+      "correct_answer": "B",
+      "correct_text": "at",
+      "explanation": "You sit 'at' a table.",
+      "model_answer": null
+    },
+    {
+      "id": "6",
+      "number": 6,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "Dish after dish arrived: a delicious-_____ cold platter, steaming fish soup, and a whole roasted duck.",
+      "options": {
+        "A": "looked",
+        "B": "look",
+        "C": "looks",
+        "D": "looking"
+      },
+      "correct_answer": "D",
+      "correct_text": "looking",
+      "explanation": "'delicious-looking' is a compound adjective: delicious + looking.",
+      "model_answer": null
+    },
+    {
+      "id": "7",
+      "number": 7,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "Some guests ate quietly, while _____ talked and laughed so loudly that I could hardly hear my host father.",
+      "options": {
+        "A": "others",
+        "B": "another",
+        "C": "the other",
+        "D": "other"
+      },
+      "correct_answer": "A",
+      "correct_text": "others",
+      "explanation": "'Some ... while others ...' contrasts two groups of guests.",
+      "model_answer": null
+    },
+    {
+      "id": "8",
+      "number": 8,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "He explained that ban-doh _____ in farming villages long ago, when neighbors cooked together to celebrate weddings and festivals.",
+      "options": {
+        "A": "occupied",
+        "B": "exchanged",
+        "C": "originated",
+        "D": "expected"
+      },
+      "correct_answer": "C",
+      "correct_text": "originated",
+      "explanation": "Ban-doh began / originated in farming villages.",
+      "model_answer": null
+    },
+    {
+      "id": "9",
+      "number": 9,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "What impressed me most was the _____ among the neighbors.",
+      "options": {
+        "A": "curiosity",
+        "B": "occupation",
+        "C": "expectation",
+        "D": "cooperation"
+      },
+      "correct_answer": "D",
+      "correct_text": "cooperation",
+      "explanation": "Neighbours working together — cooperation.",
+      "model_answer": null
+    },
+    {
+      "id": "10",
+      "number": 10,
+      "part": null,
+      "passage_id": "passage-1",
+      "answer_type": "multiple-choice",
+      "prompt": "Toward the end of the meal, everyone packed the _____ into plastic bags and containers to take home.",
+      "options": {
+        "A": "pedestrians",
+        "B": "leftovers",
+        "C": "vehicles",
+        "D": "torches"
+      },
+      "correct_answer": "B",
+      "correct_text": "leftovers",
+      "explanation": "Food left over after the meal — leftovers.",
+      "model_answer": null
+    },
+    {
+      "id": "11",
+      "number": 11,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "Many foreigners living in Taiwan say that one of the most surprising _____ of daily life is the garbage truck.",
+      "options": {
+        "A": "vehicles",
+        "B": "banquets",
+        "C": "aspects",
+        "D": "utensils"
+      },
+      "correct_answer": "C",
+      "correct_text": "aspects",
+      "explanation": "A surprising aspect / feature of daily life.",
+      "model_answer": null
+    },
+    {
+      "id": "12",
+      "number": 12,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "_____ hearing Beethoven's 'Für Elise' or 'A Maiden's Prayer,' people rush out of their homes, _____ bags of trash in their hands.",
+      "options": {
+        "A": "Upon",
+        "B": "Instead of",
+        "C": "In spite of",
+        "D": "According to"
+      },
+      "correct_answer": "A",
+      "correct_text": "Upon",
+      "explanation": "'Upon hearing' = when they hear the tune.",
+      "model_answer": null
+    },
+    {
+      "id": "13",
+      "number": 13,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "People rush out of their homes, _____ bags of trash in their hands.",
+      "options": {
+        "A": "carrying",
+        "B": "carried",
+        "C": "carry",
+        "D": "carries"
+      },
+      "correct_answer": "A",
+      "correct_text": "carrying",
+      "explanation": "Present participle after the main clause: people rush out, carrying bags.",
+      "model_answer": null
+    },
+    {
+      "id": "14",
+      "number": 14,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "Out of _____, she followed her neighbors down the street.",
+      "options": {
+        "A": "leftovers",
+        "B": "occupation",
+        "C": "curiosity",
+        "D": "banquet"
+      },
+      "correct_answer": "C",
+      "correct_text": "curiosity",
+      "explanation": "She followed out of curiosity — she wanted to know what the music meant.",
+      "model_answer": null
+    },
+    {
+      "id": "15",
+      "number": 15,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "To her surprise, she found a crowd of people _____ for the truck.",
+      "options": {
+        "A": "waited",
+        "B": "waiting",
+        "C": "to wait",
+        "D": "wait"
+      },
+      "correct_answer": "B",
+      "correct_text": "waiting",
+      "explanation": "A crowd of people waiting for the truck — present participle modifying 'people'.",
+      "model_answer": null
+    },
+    {
+      "id": "16",
+      "number": 16,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "Some chatted with friends, while _____ checked their phones.",
+      "options": {
+        "A": "another",
+        "B": "the other",
+        "C": "other",
+        "D": "others"
+      },
+      "correct_answer": "D",
+      "correct_text": "others",
+      "explanation": "'Some ... while others ...' — others is the pronoun for the second group.",
+      "model_answer": null
+    },
+    {
+      "id": "17",
+      "number": 17,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "An _____ neighbor who had lived on the street for sixty years even showed Sarah how to separate food waste from recyclables.",
+      "options": {
+        "A": "temporary",
+        "B": "elderly",
+        "C": "spiritual",
+        "D": "authentic"
+      },
+      "correct_answer": "B",
+      "correct_text": "elderly",
+      "explanation": "A neighbour who had lived there sixty years is elderly.",
+      "model_answer": null
+    },
+    {
+      "id": "18",
+      "number": 18,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "'Here, it is a social _____. I've met more neighbors at the garbage truck than anywhere else.'",
+      "options": {
+        "A": "vehicle",
+        "B": "container",
+        "C": "shelter",
+        "D": "event"
+      },
+      "correct_answer": "D",
+      "correct_text": "event",
+      "explanation": "Meeting neighbours at the truck is a social event / occasion.",
+      "model_answer": null
+    },
+    {
+      "id": "19",
+      "number": 19,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "The government asked everyone to _____ by sorting their trash and taking it directly to the trucks.",
+      "options": {
+        "A": "occupy",
+        "B": "originate",
+        "C": "cooperate",
+        "D": "relax"
+      },
+      "correct_answer": "C",
+      "correct_text": "cooperate",
+      "explanation": "Everyone was asked to cooperate — work together — by sorting trash.",
+      "model_answer": null
+    },
+    {
+      "id": "20",
+      "number": 20,
+      "part": null,
+      "passage_id": "passage-2",
+      "answer_type": "multiple-choice",
+      "prompt": "She _____ that it makes her feel like part of the community.",
+      "options": {
+        "A": "added",
+        "B": "handed",
+        "C": "packed",
+        "D": "helped"
+      },
+      "correct_answer": "A",
+      "correct_text": "added",
+      "explanation": "'Added' is used for saying something extra: she added that it makes her feel part of the community.",
+      "model_answer": null
+    },
+    {
+      "id": "21",
+      "number": 21,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "On weekend nights, Taiwan's night markets are crowded with locals and tourists _____ slowly from stall to stall.",
+      "options": {
+        "A": "strolled",
+        "B": "to stroll",
+        "C": "stroll",
+        "D": "strolling"
+      },
+      "correct_answer": "D",
+      "correct_text": "strolling",
+      "explanation": "Tourists strolling from stall to stall — present participle modifying 'tourists'.",
+      "model_answer": null
+    },
+    {
+      "id": "22",
+      "number": 22,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "At a balloon-shooting stall, there are rows of colorful balloons _____ to a wall.",
+      "options": {
+        "A": "fixed",
+        "B": "fixing",
+        "C": "to fix",
+        "D": "fix"
+      },
+      "correct_answer": "A",
+      "correct_text": "fixed",
+      "explanation": "Balloons (which are) fixed to a wall — past participle.",
+      "model_answer": null
+    },
+    {
+      "id": "23",
+      "number": 23,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "Some aim carefully, _____ others simply throw as fast as possible.",
+      "options": {
+        "A": "because",
+        "B": "while",
+        "C": "unless",
+        "D": "so"
+      },
+      "correct_answer": "B",
+      "correct_text": "while",
+      "explanation": "'While' contrasts the two kinds of players.",
+      "model_answer": null
+    },
+    {
+      "id": "24",
+      "number": 24,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "Shrimp fishing is more _____. Players sit by a pool and use a simple rod to catch live shrimp. Patience is the key.",
+      "options": {
+        "A": "elderly",
+        "B": "curious",
+        "C": "relaxing",
+        "D": "spiritual"
+      },
+      "correct_answer": "C",
+      "correct_text": "relaxing",
+      "explanation": "Sitting patiently by a pool is relaxing, in contrast to fast balloon shooting.",
+      "model_answer": null
+    },
+    {
+      "id": "25",
+      "number": 25,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "_____ catching a shrimp, players can ask the staff to grill it on the spot with salt.",
+      "options": {
+        "A": "Upon",
+        "B": "Instead of",
+        "C": "Despite",
+        "D": "Without"
+      },
+      "correct_answer": "A",
+      "correct_text": "Upon",
+      "explanation": "'Upon catching' = as soon as they catch one.",
+      "model_answer": null
+    },
+    {
+      "id": "26",
+      "number": 26,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "Many people say the _____-looking grilled shrimp taste better because they caught them themselves.",
+      "options": {
+        "A": "deliciously",
+        "B": "delicious",
+        "C": "delicacy",
+        "D": "delight"
+      },
+      "correct_answer": "B",
+      "correct_text": "delicious",
+      "explanation": "'delicious-looking': the first part of the compound adjective is 'delicious'.",
+      "model_answer": null
+    },
+    {
+      "id": "27",
+      "number": 27,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "Because the _____ between stall owners is fierce, many owners now invent creative challenges to attract young customers.",
+      "options": {
+        "A": "occupation",
+        "B": "exchange",
+        "C": "expectation",
+        "D": "competition"
+      },
+      "correct_answer": "D",
+      "correct_text": "competition",
+      "explanation": "Stall owners competing with each other — competition.",
+      "model_answer": null
+    },
+    {
+      "id": "28",
+      "number": 28,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "Some players film their attempts and share them online, _____ to get thousands of views.",
+      "options": {
+        "A": "hoped",
+        "B": "to hope",
+        "C": "hoping",
+        "D": "hope"
+      },
+      "correct_answer": "C",
+      "correct_text": "hoping",
+      "explanation": "Present participle of purpose: sharing, hoping to get views.",
+      "model_answer": null
+    },
+    {
+      "id": "29",
+      "number": 29,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "Some vendors now _____ plastic toys as prizes instead of live animals.",
+      "options": {
+        "A": "take place",
+        "B": "come about",
+        "C": "hand out",
+        "D": "pack up"
+      },
+      "correct_answer": "C",
+      "correct_text": "hand out",
+      "explanation": "'Hand out' = give / distribute prizes.",
+      "model_answer": null
+    },
+    {
+      "id": "30",
+      "number": 30,
+      "part": null,
+      "passage_id": "passage-3",
+      "answer_type": "multiple-choice",
+      "prompt": "Still, whether you _____ these games or just watch, they are an authentic part of night-market culture.",
+      "options": {
+        "A": "take place",
+        "B": "come about",
+        "C": "help out",
+        "D": "take part in"
+      },
+      "correct_answer": "D",
+      "correct_text": "take part in",
+      "explanation": "'Take part in' = participate in the games.",
+      "model_answer": null
+    },
+    {
+      "id": "31",
+      "number": 31,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "It _____ at two in the morning and woke him with a loud rattling sound.",
+      "options": {
+        "A": "took place",
+        "B": "handed out",
+        "C": "packed up",
+        "D": "helped out"
+      },
+      "correct_answer": "A",
+      "correct_text": "took place",
+      "explanation": "An earthquake 'took place' = happened / occurred.",
+      "model_answer": null
+    },
+    {
+      "id": "32",
+      "number": 32,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "_____ by the shaking, he jumped out of bed and ran outside in his pajamas.",
+      "options": {
+        "A": "Frightening",
+        "B": "Frightened",
+        "C": "To frighten",
+        "D": "Frighten"
+      },
+      "correct_answer": "B",
+      "correct_text": "Frightened",
+      "explanation": "He was frightened by the shaking — past participle describing Tom's feeling.",
+      "model_answer": null
+    },
+    {
+      "id": "33",
+      "number": 33,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "To his surprise, there were already many neighbors _____ on the street, calmly checking their phones for news.",
+      "options": {
+        "A": "stood",
+        "B": "standing",
+        "C": "to stand",
+        "D": "stand"
+      },
+      "correct_answer": "B",
+      "correct_text": "standing",
+      "explanation": "Neighbours standing on the street — present participle.",
+      "model_answer": null
+    },
+    {
+      "id": "34",
+      "number": 34,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "Some looked worried, _____ others joked about the noise.",
+      "options": {
+        "A": "unless",
+        "B": "so",
+        "C": "while",
+        "D": "because"
+      },
+      "correct_answer": "C",
+      "correct_text": "while",
+      "explanation": "'While' contrasts the worried neighbours with those joking.",
+      "model_answer": null
+    },
+    {
+      "id": "35",
+      "number": 35,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "Get down, take _____ under a sturdy table, and wait until the shaking stops.",
+      "options": {
+        "A": "exchange",
+        "B": "aspect",
+        "C": "event",
+        "D": "shelter"
+      },
+      "correct_answer": "D",
+      "correct_text": "shelter",
+      "explanation": "'Take shelter' = find protection under the table.",
+      "model_answer": null
+    },
+    {
+      "id": "36",
+      "number": 36,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "After the 2024 Hualien earthquake, Tom volunteered at a _____ shelter for families whose homes had been damaged.",
+      "options": {
+        "A": "temporary",
+        "B": "elderly",
+        "C": "curious",
+        "D": "fierce"
+      },
+      "correct_answer": "A",
+      "correct_text": "temporary",
+      "explanation": "An emergency shelter set up after the quake is temporary.",
+      "model_answer": null
+    },
+    {
+      "id": "37",
+      "number": 37,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "He was moved by the _____ of everyone involved.",
+      "options": {
+        "A": "occupation",
+        "B": "curiosity",
+        "C": "expectation",
+        "D": "cooperation"
+      },
+      "correct_answer": "D",
+      "correct_text": "cooperation",
+      "explanation": "Everyone working together to help — cooperation.",
+      "model_answer": null
+    },
+    {
+      "id": "38",
+      "number": 38,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "Volunteers _____ hot meals and blankets, while local stores donated bottled water.",
+      "options": {
+        "A": "took place",
+        "B": "handed out",
+        "C": "came about",
+        "D": "packed up"
+      },
+      "correct_answer": "B",
+      "correct_text": "handed out",
+      "explanation": "Volunteers handed out (distributed) meals and blankets.",
+      "model_answer": null
+    },
+    {
+      "id": "39",
+      "number": 39,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "Young people helped _____ residents who could not walk on their own.",
+      "options": {
+        "A": "temporary",
+        "B": "authentic",
+        "C": "elderly",
+        "D": "fierce"
+      },
+      "correct_answer": "C",
+      "correct_text": "elderly",
+      "explanation": "Residents who could not walk on their own are elderly residents.",
+      "model_answer": null
+    },
+    {
+      "id": "40",
+      "number": 40,
+      "part": null,
+      "passage_id": "passage-4",
+      "answer_type": "multiple-choice",
+      "prompt": "'I came to Taiwan for work,' Tom said, 'but I stayed because of the people. Their _____ in hard times is something I'll never forget.'",
+      "options": {
+        "A": "spirit",
+        "B": "vehicle",
+        "C": "utensil",
+        "D": "torch"
+      },
+      "correct_answer": "A",
+      "correct_text": "spirit",
+      "explanation": "Their spirit — their attitude and resilience — in hard times.",
+      "model_answer": null
+    },
+    {
+      "id": "41",
+      "number": 41,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "Nobody knows exactly how the festival _____, but there are several stories about its origin.",
+      "options": {
+        "A": "handed out",
+        "B": "came about",
+        "C": "packed up",
+        "D": "helped out"
+      },
+      "correct_answer": "B",
+      "correct_text": "came about",
+      "explanation": "'Came about' = came into being / began.",
+      "model_answer": null
+    },
+    {
+      "id": "42",
+      "number": 42,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "There are several stories about its _____.",
+      "options": {
+        "A": "original",
+        "B": "originate",
+        "C": "originally",
+        "D": "origin"
+      },
+      "correct_answer": "D",
+      "correct_text": "origin",
+      "explanation": "Stories about its origin — the noun is needed after 'its'.",
+      "model_answer": null
+    },
+    {
+      "id": "43",
+      "number": 43,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "One legend says that in ancient times, villagers carried _____ and hung red lanterns to trick an angry god into thinking their village was already on fire.",
+      "options": {
+        "A": "utensils",
+        "B": "containers",
+        "C": "torches",
+        "D": "leftovers"
+      },
+      "correct_answer": "C",
+      "correct_text": "torches",
+      "explanation": "Villagers carried torches (flaming lights) — matching the fire in the story.",
+      "model_answer": null
+    },
+    {
+      "id": "44",
+      "number": 44,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "Others believe the festival began as a _____ ceremony to honor the gods and pray for a good harvest.",
+      "options": {
+        "A": "spiritual",
+        "B": "pedestrian",
+        "C": "elderly",
+        "D": "temporary"
+      },
+      "correct_answer": "A",
+      "correct_text": "spiritual",
+      "explanation": "A ceremony to honor the gods is spiritual / religious.",
+      "model_answer": null
+    },
+    {
+      "id": "45",
+      "number": 45,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "Today, the festival is one of Taiwan's biggest _____.",
+      "options": {
+        "A": "vehicles",
+        "B": "shelters",
+        "C": "utensils",
+        "D": "events"
+      },
+      "correct_answer": "D",
+      "correct_text": "events",
+      "explanation": "The Lantern Festival is one of Taiwan's biggest events.",
+      "model_answer": null
+    },
+    {
+      "id": "46",
+      "number": 46,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "Every year, the Taiwan Lantern Festival _____ in a different city, attracting millions of visitors.",
+      "options": {
+        "A": "is held",
+        "B": "holds",
+        "C": "is holding",
+        "D": "has held"
+      },
+      "correct_answer": "A",
+      "correct_text": "is held",
+      "explanation": "The festival is held (passive) in a different city each year.",
+      "model_answer": null
+    },
+    {
+      "id": "47",
+      "number": 47,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "There are giant lanterns _____ with LED lights, some as tall as a five-story building.",
+      "options": {
+        "A": "decorating",
+        "B": "to decorate",
+        "C": "decorated",
+        "D": "decorate"
+      },
+      "correct_answer": "C",
+      "correct_text": "decorated",
+      "explanation": "Lanterns (which are) decorated with LED lights — past participle.",
+      "model_answer": null
+    },
+    {
+      "id": "48",
+      "number": 48,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "Streets near the main area are closed to _____, so only pedestrians can enter.",
+      "options": {
+        "A": "pedestrians",
+        "B": "vehicles",
+        "C": "banquets",
+        "D": "torches"
+      },
+      "correct_answer": "B",
+      "correct_text": "vehicles",
+      "explanation": "Streets are closed to vehicles, so only pedestrians can enter.",
+      "model_answer": null
+    },
+    {
+      "id": "49",
+      "number": 49,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "In Yanshui, brave crowds _____ part in the famous 'beehive fireworks,' wearing helmets and thick clothes.",
+      "options": {
+        "A": "make",
+        "B": "take",
+        "C": "have",
+        "D": "give"
+      },
+      "correct_answer": "B",
+      "correct_text": "take",
+      "explanation": "'Take part in' = participate in.",
+      "model_answer": null
+    },
+    {
+      "id": "50",
+      "number": 50,
+      "part": null,
+      "passage_id": "passage-5",
+      "answer_type": "multiple-choice",
+      "prompt": "_____ about the flying rockets, some tourists watch from a safe distance, while others jump right into the action.",
+      "options": {
+        "A": "Worrying",
+        "B": "To worry",
+        "C": "Worried",
+        "D": "Worry"
+      },
+      "correct_answer": "C",
+      "correct_text": "Worried",
+      "explanation": "Tourists who are worried about the rockets — 'worried' describes their feeling.",
+      "model_answer": null
+    },
+    {
+      "id": "51",
+      "number": 51,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "_____ by this waste, Kevin, a senior high student in Chiayi, decided to do something about it.",
+      "options": {
+        "A": "Shocked",
+        "B": "Shocking",
+        "C": "To shock",
+        "D": "Shock"
+      },
+      "correct_answer": "A",
+      "correct_text": "Shocked",
+      "explanation": "Kevin was shocked by the waste — past participle describing his reaction.",
+      "model_answer": null
+    },
+    {
+      "id": "52",
+      "number": 52,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "He designed an app that uses AI to connect shops that have _____ with people who want them.",
+      "options": {
+        "A": "torches",
+        "B": "pedestrians",
+        "C": "leftovers",
+        "D": "shelters"
+      },
+      "correct_answer": "C",
+      "correct_text": "leftovers",
+      "explanation": "Shops that have leftovers (unsold food) to give away.",
+      "model_answer": null
+    },
+    {
+      "id": "53",
+      "number": 53,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "_____ closing their shops, owners take a photo of the food they have not sold.",
+      "options": {
+        "A": "Instead of",
+        "B": "Without",
+        "C": "Despite",
+        "D": "Upon"
+      },
+      "correct_answer": "D",
+      "correct_text": "Upon",
+      "explanation": "'Upon closing' = at the moment of closing; of the options given, this is the only one that fits the timing. (Note: 'Before closing' would be the most natural wording, but it is not one of the options.)",
+      "model_answer": null
+    },
+    {
+      "id": "54",
+      "number": 54,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "The AI then _____ the food into categories, estimates its value, and posts it on the app at a lower price.",
+      "options": {
+        "A": "originates",
+        "B": "arranges",
+        "C": "exchanges",
+        "D": "occupies"
+      },
+      "correct_answer": "B",
+      "correct_text": "arranges",
+      "explanation": "The AI arranges / sorts the food into categories.",
+      "model_answer": null
+    },
+    {
+      "id": "55",
+      "number": 55,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "There are now over fifty shops _____ the app in Kevin's neighborhood.",
+      "options": {
+        "A": "used",
+        "B": "using",
+        "C": "to use",
+        "D": "use"
+      },
+      "correct_answer": "B",
+      "correct_text": "using",
+      "explanation": "Fifty shops using the app — present participle modifying 'shops'.",
+      "model_answer": null
+    },
+    {
+      "id": "56",
+      "number": 56,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "Kevin asks users to bring their own _____ and utensils instead of using plastic bags.",
+      "options": {
+        "A": "containers",
+        "B": "banquets",
+        "C": "torches",
+        "D": "shelters"
+      },
+      "correct_answer": "A",
+      "correct_text": "containers",
+      "explanation": "Bring your own containers (and utensils) to carry food home.",
+      "model_answer": null
+    },
+    {
+      "id": "57",
+      "number": 57,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "Some users were unhappy at first, _____ others welcomed the change.",
+      "options": {
+        "A": "because",
+        "B": "unless",
+        "C": "so",
+        "D": "while"
+      },
+      "correct_answer": "D",
+      "correct_text": "while",
+      "explanation": "'While' contrasts the unhappy users with those who welcomed the change.",
+      "model_answer": null
+    },
+    {
+      "id": "58",
+      "number": 58,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "'I downloaded the app out of _____, ' said one university student. 'Now I use it almost every day.'",
+      "options": {
+        "A": "cooperation",
+        "B": "occupation",
+        "C": "curiosity",
+        "D": "expectation"
+      },
+      "correct_answer": "C",
+      "correct_text": "curiosity",
+      "explanation": "She downloaded it out of curiosity — to see what it was like.",
+      "model_answer": null
+    },
+    {
+      "id": "59",
+      "number": 59,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "Kevin and his team had to _____ with shop owners, who were worried that cheap food would hurt their business.",
+      "options": {
+        "A": "originate",
+        "B": "occupy",
+        "C": "relax",
+        "D": "cooperate"
+      },
+      "correct_answer": "D",
+      "correct_text": "cooperate",
+      "explanation": "They had to cooperate (work together) with shop owners.",
+      "model_answer": null
+    },
+    {
+      "id": "60",
+      "number": 60,
+      "part": null,
+      "passage_id": "passage-6",
+      "answer_type": "multiple-choice",
+      "prompt": "After weeks of discussion, they finally _____ a decision: the app would only show food during the last hour before closing.",
+      "options": {
+        "A": "arrived at",
+        "B": "took part in",
+        "C": "came about",
+        "D": "handed out"
+      },
+      "correct_answer": "A",
+      "correct_text": "arrived at",
+      "explanation": "'Arrived at a decision' = reached a decision.",
+      "model_answer": null
+    },
+    {
+      "id": "61",
+      "number": 61,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "What is the passage mainly about?",
+      "options": {
+        "A": "How Taiwan produced masks faster than any other country",
+        "B": "How Taiwan has helped other countries and sought a larger global role",
+        "C": "Why Turkey and Taiwan formed an official diplomatic alliance",
+        "D": "How the World Health Organization chooses its observer members"
+      },
+      "correct_answer": "B",
+      "correct_text": "How Taiwan has helped other countries and sought a larger global role",
+      "explanation": "The passage covers mask donations, the Turkey rescue, and Taiwan seeking a place at the WHA — helping others and seeking a larger global role.",
+      "model_answer": null
+    },
+    {
+      "id": "62",
+      "number": 62,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "Why was Taiwan able to donate ten million masks in April 2020?",
+      "options": {
+        "A": "It had received a large shipment of masks from Europe.",
+        "B": "Its citizens had decided to stop wearing masks at home.",
+        "C": "The WHO had asked Taiwan to share its medical supplies.",
+        "D": "It had greatly increased its own production of masks."
+      },
+      "correct_answer": "D",
+      "correct_text": "It had greatly increased its own production of masks.",
+      "explanation": "Paragraph 1: Taiwan had quickly added dozens of new production lines and was producing more than ten million masks a day.",
+      "model_answer": null
+    },
+    {
+      "id": "63",
+      "number": 63,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "Which of the following is NOT mentioned as a way Taiwan has helped others?",
+      "options": {
+        "A": "Sending search-and-rescue teams abroad",
+        "B": "Letting citizens give their masks to people overseas",
+        "C": "Donating masks to frontline workers around the world",
+        "D": "Building new hospitals in its diplomatic allies"
+      },
+      "correct_answer": "D",
+      "correct_text": "Building new hospitals in its diplomatic allies",
+      "explanation": "Rescue teams, citizen mask donations and mask donations to frontline workers are all mentioned; building hospitals is not.",
+      "model_answer": null
+    },
+    {
+      "id": "64",
+      "number": 64,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "What can be inferred about the Taiwanese rescue team in Turkey?",
+      "options": {
+        "A": "It saw its mission partly as a way of returning an old favor.",
+        "B": "It was the very first foreign team to arrive in Turkey.",
+        "C": "It had been sent there at the request of the WHO.",
+        "D": "It stayed in Turkey until every survivor was found."
+      },
+      "correct_answer": "A",
+      "correct_text": "It saw its mission partly as a way of returning an old favor.",
+      "explanation": "The team said, 'We are here as a thank you for 1999' — Turkey had sent rescuers to Taiwan after the 921 Earthquake.",
+      "model_answer": null
+    },
+    {
+      "id": "65",
+      "number": 65,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "Why does the author mention the 921 Earthquake in paragraph 3?",
+      "options": {
+        "A": "To compare the damage caused by two different earthquakes",
+        "B": "To show that Taiwan's buildings are much safer than before",
+        "C": "To explain why the Taiwanese team felt a bond with Turkey",
+        "D": "To criticize Turkey for responding slowly back in 1999"
+      },
+      "correct_answer": "C",
+      "correct_text": "To explain why the Taiwanese team felt a bond with Turkey",
+      "explanation": "The 921 Earthquake explains the bond: Turkey helped Taiwan in 1999, so Taiwan wanted to return the favour in 2023.",
+      "model_answer": null
+    },
+    {
+      "id": "66",
+      "number": 66,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "The word 'it' in paragraph 4 ('does not always bring it a seat at the table') refers to",
+      "options": {
+        "A": "Taiwan",
+        "B": "Taiwan's ability",
+        "C": "the table",
+        "D": "the WHA"
+      },
+      "correct_answer": "A",
+      "correct_text": "Taiwan",
+      "explanation": "The seat is for Taiwan itself: Taiwan's ability to help does not always bring Taiwan a seat at the table. (This is the least clear-cut item in the set — 'Taiwan's ability' is the subject, but the recipient of the seat is Taiwan.)",
+      "model_answer": null
+    },
+    {
+      "id": "67",
+      "number": 67,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "The word 'visibility' in paragraph 5 is closest in meaning to",
+      "options": {
+        "A": "eyesight",
+        "B": "recognition",
+        "C": "brightness",
+        "D": "distance"
+      },
+      "correct_answer": "B",
+      "correct_text": "recognition",
+      "explanation": "International visibility = being seen and recognised by the world.",
+      "model_answer": null
+    },
+    {
+      "id": "68",
+      "number": 68,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "multiple-choice",
+      "prompt": "Look at the four letters [A]-[D] in paragraph 1. Where would the following sentence best fit? 'Seven million of them went to European countries such as Italy and Spain, which had been hit especially hard.'",
+      "options": {
+        "A": "[A]",
+        "B": "[B]",
+        "C": "[C]",
+        "D": "[D]"
+      },
+      "correct_answer": "C",
+      "correct_text": "[C]",
+      "explanation": "The sentence gives a detail about the ten million donated masks, so it fits after the donation announcement at [B], i.e. at position [C], before the slogan sentence.",
+      "model_answer": null
+    },
+    {
+      "id": "69a",
+      "number": 69,
+      "part": "a",
+      "passage_id": "passage-7",
+      "answer_type": "fill-in",
+      "prompt": "Complete the table. 2020 — Global mask shortage — Pledged to donate (a) _____ million masks.",
+      "options": null,
+      "correct_answer": "ten",
+      "correct_text": "ten",
+      "explanation": "Paragraph 1: the government announced it would donate ten million masks.",
+      "model_answer": null,
+      "accepted_answers": [
+        "ten",
+        "10"
+      ]
+    },
+    {
+      "id": "69b",
+      "number": 69,
+      "part": "b",
+      "passage_id": "passage-7",
+      "answer_type": "fill-in",
+      "prompt": "Complete the table. (b) _____ — Earthquake in Turkey — Sent 130 rescuers and five rescue dogs.",
+      "options": null,
+      "correct_answer": "2023",
+      "correct_text": "2023",
+      "explanation": "Paragraph 3: the earthquake in Turkey was in February 2023.",
+      "model_answer": null,
+      "accepted_answers": [
+        "2023"
+      ]
+    },
+    {
+      "id": "69c",
+      "number": 69,
+      "part": "c",
+      "passage_id": "passage-7",
+      "answer_type": "fill-in",
+      "prompt": "Complete the table. Since (c) _____ — World Health Assembly — Not invited as an observer.",
+      "options": null,
+      "correct_answer": "2017",
+      "correct_text": "2017",
+      "explanation": "Paragraph 4: Taiwan has not been invited as an observer since 2017.",
+      "model_answer": null,
+      "accepted_answers": [
+        "2017"
+      ]
+    },
+    {
+      "id": "70",
+      "number": 70,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "fill-in",
+      "prompt": "Find the FIVE-WORD phrase in paragraph 4 that means 'a chance to take part in making decisions.'",
+      "options": null,
+      "correct_answer": "a seat at the table",
+      "correct_text": "a seat at the table",
+      "explanation": "Paragraph 4: 'does not always bring it a seat at the table' — a (1) seat (2) at (3) the (4) table (5).",
+      "model_answer": null,
+      "accepted_answers": [
+        "a seat at the table"
+      ]
+    },
+    {
+      "id": "71",
+      "number": 71,
+      "part": null,
+      "passage_id": "passage-7",
+      "answer_type": "written",
+      "prompt": "According to paragraph 5, why do many Taiwanese see international visibility as more than a matter of pride? Answer in English (no more than 25 words).",
+      "options": null,
+      "correct_answer": null,
+      "correct_text": null,
+      "explanation": "Written answer for teacher review; not auto-graded. The model answer below is a guide.",
+      "model_answer": "It is a chance to show the world what Taiwan can offer as a good neighbor in the global community. (20 words)",
+      "accepted_answers": null
+    },
+    {
+      "id": "72",
+      "number": 72,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "What is the passage mainly about?",
+      "options": {
+        "A": "How Morris Chang became one of the richest people in Asia",
+        "B": "Why smartphones and laptops now cost more than before",
+        "C": "TSMC's rise, its global importance, and the risks it faces",
+        "D": "How Apple and Nvidia design their most advanced chips"
+      },
+      "correct_answer": "C",
+      "correct_text": "TSMC's rise, its global importance, and the risks it faces",
+      "explanation": "The passage covers TSMC's founding and rise, its global importance, and the risks of concentrated supply.",
+      "model_answer": null
+    },
+    {
+      "id": "73",
+      "number": 73,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "What was Morris Chang's key idea when he founded TSMC?",
+      "options": {
+        "A": "TSMC would make chips that other companies designed.",
+        "B": "TSMC would design and sell its own brand of phones.",
+        "C": "TSMC would build its first factories outside of Taiwan.",
+        "D": "TSMC would compete directly with Apple and Nvidia."
+      },
+      "correct_answer": "A",
+      "correct_text": "TSMC would make chips that other companies designed.",
+      "explanation": "The foundry model: TSMC would manufacture chips designed by other companies and never compete with its customers.",
+      "model_answer": null
+    },
+    {
+      "id": "74",
+      "number": 74,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "Which of the following is NOT mentioned as a place where TSMC has a factory?",
+      "options": {
+        "A": "Kaohsiung",
+        "B": "Arizona",
+        "C": "Kumamoto",
+        "D": "South Korea"
+      },
+      "correct_answer": "D",
+      "correct_text": "South Korea",
+      "explanation": "Kaohsiung, Arizona and Kumamoto are all named; South Korea is not.",
+      "model_answer": null
+    },
+    {
+      "id": "75",
+      "number": 75,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "What can be inferred about the 'foundry' model?",
+      "options": {
+        "A": "It made chips cheaper for every consumer in the world.",
+        "B": "It made it easier for design companies to enter the chip business.",
+        "C": "It forced TSMC to stop working with American companies.",
+        "D": "It was first invented by Apple, Nvidia, and AMD."
+      },
+      "correct_answer": "B",
+      "correct_text": "It made it easier for design companies to enter the chip business.",
+      "explanation": "Design companies could grow without building their own (very expensive) factories, so entering the chip business became easier.",
+      "model_answer": null
+    },
+    {
+      "id": "76",
+      "number": 76,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "The word 'concentrated' in paragraph 4 is closest in meaning to",
+      "options": {
+        "A": "gathered",
+        "B": "dissolved",
+        "C": "protected",
+        "D": "reduced"
+      },
+      "correct_answer": "A",
+      "correct_text": "gathered",
+      "explanation": "Supply concentrated in one place = gathered together in one place.",
+      "model_answer": null
+    },
+    {
+      "id": "77",
+      "number": 77,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "Why does the author mention 'an earthquake, a drought, or a political crisis' in paragraph 4?",
+      "options": {
+        "A": "To show that Taiwan suffers more disasters than other places",
+        "B": "To explain why TSMC moved its research center abroad",
+        "C": "To give examples of events that could disrupt chip supply",
+        "D": "To compare the costs of different kinds of disasters"
+      },
+      "correct_answer": "C",
+      "correct_text": "To give examples of events that could disrupt chip supply",
+      "explanation": "They are examples of disasters that could cause global chip shortages.",
+      "model_answer": null
+    },
+    {
+      "id": "78",
+      "number": 78,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "How does the author present the idea of a 'silicon shield'?",
+      "options": {
+        "A": "As a proven fact that all experts accept",
+        "B": "As a rumor that has no supporters at all",
+        "C": "As TSMC's official plan for its future",
+        "D": "As a view that some people hold and others question"
+      },
+      "correct_answer": "D",
+      "correct_text": "As a view that some people hold and others question",
+      "explanation": "Paragraph 4: 'Some people believe ...; others doubt that chips alone can guarantee its security.'",
+      "model_answer": null
+    },
+    {
+      "id": "79",
+      "number": 79,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "multiple-choice",
+      "prompt": "Look at the four letters [A]-[D] in paragraph 4. Where would the following sentence best fit? 'In other words, the world has put too many of its eggs in one basket.'",
+      "options": {
+        "A": "[A]",
+        "B": "[B]",
+        "C": "[C]",
+        "D": "[D]"
+      },
+      "correct_answer": "B",
+      "correct_text": "[B]",
+      "explanation": "The sentence restates the idea that supply is concentrated in one place, so it fits right after that first sentence, at [B].",
+      "model_answer": null
+    },
+    {
+      "id": "80a",
+      "number": 80,
+      "part": "a",
+      "passage_id": "passage-8",
+      "answer_type": "fill-in",
+      "prompt": "Complete the table. 1987 — Hsinchu — (a) _____ founded TSMC.",
+      "options": null,
+      "correct_answer": "Morris Chang",
+      "correct_text": "Morris Chang",
+      "explanation": "Paragraph 2: 'When Morris Chang founded the company in Hsinchu in 1987 ...'",
+      "model_answer": null,
+      "accepted_answers": [
+        "Morris Chang",
+        "Chang"
+      ]
+    },
+    {
+      "id": "80b",
+      "number": 80,
+      "part": "b",
+      "passage_id": "passage-8",
+      "answer_type": "fill-in",
+      "prompt": "Complete the table. End of 2024 — (b) _____, Japan — A TSMC factory began mass production.",
+      "options": null,
+      "correct_answer": "Kumamoto",
+      "correct_text": "Kumamoto",
+      "explanation": "Paragraph 4: a factory in Kumamoto, Japan, began mass production at the end of 2024.",
+      "model_answer": null,
+      "accepted_answers": [
+        "Kumamoto"
+      ]
+    },
+    {
+      "id": "80c",
+      "number": 80,
+      "part": "c",
+      "passage_id": "passage-8",
+      "answer_type": "fill-in",
+      "prompt": "Complete the table. Today — Global market — TSMC controls about (c) _____ of contract chipmaking.",
+      "options": null,
+      "correct_answer": "three-quarters",
+      "correct_text": "three-quarters",
+      "explanation": "Paragraph 3: TSMC controls about three-quarters of the global contract chipmaking market.",
+      "model_answer": null,
+      "accepted_answers": [
+        "three-quarters",
+        "three quarters",
+        "75%",
+        "about three-quarters"
+      ]
+    },
+    {
+      "id": "81",
+      "number": 81,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "fill-in",
+      "prompt": "Find the TWO-WORD term in paragraph 4 that describes the idea that Taiwan's chip industry helps protect the island.",
+      "options": null,
+      "correct_answer": "silicon shield",
+      "correct_text": "silicon shield",
+      "explanation": "Paragraph 4: Taiwan's chip industry is a 'silicon shield' that gives the world a reason to keep the island safe.",
+      "model_answer": null,
+      "accepted_answers": [
+        "silicon shield"
+      ]
+    },
+    {
+      "id": "82",
+      "number": 82,
+      "part": null,
+      "passage_id": "passage-8",
+      "answer_type": "written",
+      "prompt": "According to paragraph 5, what TWO difficulties has TSMC faced in building factories overseas? Answer in English.",
+      "options": null,
+      "correct_answer": null,
+      "correct_text": null,
+      "explanation": "Written answer for teacher review; not auto-graded. The model answer below is a guide.",
+      "model_answer": "Building costs are higher, and finding skilled workers has been a challenge.",
+      "accepted_answers": null
+    }
+  ]
+}

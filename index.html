@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 8 Ban-Doh — Digital Quiz</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1.6; color: #1f2937; background: #f3f4f6; }
+  header { background: #0f766e; color: #fff; padding: 20px 16px; }
+  header h1 { margin: 0 0 4px; font-size: 1.5rem; line-height: 1.3; }
+  header p { margin: 0; opacity: .92; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 12px 120px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px 18px; margin-bottom: 16px; }
+  .note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+  .note.warn { background: #fef2f2; border-color: #fca5a5; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type="text"], textarea { width: 100%; padding: 12px; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 8px; }
+  textarea { min-height: 110px; resize: vertical; }
+  button { font-size: 1rem; }
+  .btn { display: inline-block; background: #0f766e; color: #fff; border: none; border-radius: 10px; padding: 14px 22px; min-height: 48px; cursor: pointer; font-weight: 700; }
+  .btn:hover { background: #0d6b64; }
+  .btn-secondary { background: #fff; color: #0f766e; border: 2px solid #0f766e; }
+  .btn-danger { background: #b91c1c; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .error { color: #b91c1c; font-weight: 600; }
+  .mode-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .mode-btn { flex: 1 1 180px; border: 2px solid #0f766e; background: #fff; color: #0f766e; border-radius: 12px; padding: 14px 12px; min-height: 56px; cursor: pointer; font-weight: 700; text-align: center; }
+  .mode-btn small { display: block; font-weight: 400; font-size: .85rem; margin-top: 2px; }
+  .mode-btn.active { background: #0f766e; color: #fff; }
+  .code-big { font-size: 3rem; font-weight: 800; letter-spacing: .35em; text-align: center; color: #0f766e; margin: 8px 0; }
+  .status-pill { display: inline-block; font-weight: 700; border-radius: 999px; padding: 4px 12px; background: #e0f2fe; color: #075985; }
+  .status-pill.live { background: #dcfce7; color: #166534; }
+  .status-pill.ended { background: #fee2e2; color: #991b1b; }
+  .stat-grid { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .stat { flex: 1 1 120px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 1.6rem; color: #0f766e; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 6px; text-align: left; }
+  th { background: #f9fafb; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; position: sticky; top: 0; background: #f3f4f6; padding: 10px 0; z-index: 5; }
+  .tab { border: 2px solid #0f766e; background: #fff; color: #0f766e; border-radius: 999px; padding: 10px 14px; min-height: 44px; cursor: pointer; font-weight: 600; }
+  .tab.active { background: #0f766e; color: #fff; }
+  .tab .count { font-weight: 400; opacity: .85; }
+  .passage-text p { margin: 0 0 12px; }
+  .passage-text { background: #f9fafb; border-left: 4px solid #0f766e; padding: 14px; border-radius: 0 8px 8px 0; }
+  .question { border-top: 1px solid #e5e7eb; padding: 18px 0; }
+  .question h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .badge { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; background: #e0f2fe; color: #075985; }
+  .badge.written { background: #fef3c7; color: #92400e; }
+  .opt { display: block; padding: 12px 14px; margin: 8px 0; border: 1.5px solid #d1d5db; border-radius: 10px; cursor: pointer; min-height: 48px; }
+  .opt:hover { border-color: #0f766e; }
+  .opt input { margin-right: 10px; transform: scale(1.2); }
+  .opt:has(input:checked) { border-color: #0f766e; background: #f0fdfa; }
+  .feedback { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 8px; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #ecfdf5; border: 1px solid #6ee7b7; }
+  .feedback.wrong { background: #fef2f2; border: 1px solid #fca5a5; }
+  .feedback.written { background: #fffbeb; border: 1px solid #fcd34d; }
+  .progress-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+  .progress-bar { height: 12px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; background: #0f766e; width: 0%; }
+  .submit-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 12px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; z-index: 10; }
+  .submit-bar span { font-weight: 600; }
+  #results { display: none; }
+  #results.show { display: block; }
+  .score { font-size: 2rem; font-weight: 800; color: #0f766e; }
+  .hidden { display: none !important; }
+  .student-line { color: #374151; }
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.25rem; }
+    main { padding: 12px 10px 140px; }
+    .card { padding: 16px 14px; }
+    .code-big { font-size: 2.2rem; letter-spacing: .2em; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lesson 8 Ban-Doh — Digital Quiz</h1>
+  <p>綜合測驗 · Integrated Cloze Tests ＋ 閱讀測驗 · 82 題（86 個作答項目）</p>
+</header>
+<main>
+  <div id="loading" class="card">正在載入題目（quiz.json）…</div>
+  <div id="load-error" class="card hidden"><p class="error">無法載入 quiz.json。請用 GitHub Pages 開啟本頁，或以本機靜態伺服器開啟，不要直接用 file:// 開啟。</p></div>
+
+  <!-- Start screen -->
+  <section id="start-screen" class="hidden">
+    <div id="fb-config-warning" class="note warn hidden">⚠️ 尚未填入 Firebase 設定，教室模式（老師／學生）暫時無法使用；個人練習不受影響。請老師到 Firebase Console → 專案設定 → 你的應用程式，複製網頁應用程式設定填入本頁的 FIREBASE_CONFIG。</div>
+    <div class="note">📝 請先選擇一種方式：個人練習不會把分數傳給老師；教室模式用 Firebase 即時同步，老師可以即時看到全班的作答與分數。</div>
+    <div class="card">
+      <h2 style="margin-top:0">開始測驗</h2>
+      <p>共 82 題，分為 8 篇文章：克漏字測驗 Q1–60（6 篇），閱讀測驗 Q61–71〈Taiwan Can Help〉、Q72–82〈The Chipmaker the World Depends On〉。</p>
+      <p>自動計分共 84 題：選擇題 76 題、填空題 8 題。寫作題 Q71、Q82 不計分，交卷後會顯示參考答案，請老師批改。</p>
+
+      <div class="mode-row" role="group" aria-label="測驗方式">
+        <button type="button" class="mode-btn active" id="mode-solo-btn">自己練習<small>個人作答，不連線</small></button>
+        <button type="button" class="mode-btn" id="mode-teacher-btn">我是老師<small>建立教室、看即時成績</small></button>
+        <button type="button" class="mode-btn" id="mode-student-btn">我是學生<small>輸入教室代碼加入</small></button>
+      </div>
+
+      <label for="student-name">姓名 *（必填）</label>
+      <input type="text" id="student-name" placeholder="請輸入姓名" autocomplete="name">
+      <label for="student-class">班級（選填）</label>
+      <input type="text" id="student-class" placeholder="例如：2-3">
+      <label for="student-seat">座號（選填）</label>
+      <input type="text" id="student-seat" placeholder="例如：15">
+
+      <div id="student-code-row" class="hidden">
+        <label for="room-code-input">教室代碼 *（6 位數字，老師會寫在黑板上）</label>
+        <input type="text" id="room-code-input" placeholder="例如：123456" inputmode="numeric" maxlength="6" autocomplete="off">
+      </div>
+
+      <p id="name-error" class="error hidden">請先輸入姓名。</p>
+      <p id="code-error" class="error hidden"></p>
+      <p id="fb-error" class="error hidden"></p>
+
+      <p id="solo-actions"><button class="btn" id="start-btn" type="button">開始作答</button></p>
+      <p id="teacher-actions" class="hidden"><button class="btn" id="create-room-btn" type="button">建立教室</button></p>
+      <p id="student-actions" class="hidden"><button class="btn" id="join-room-btn" type="button">加入教室</button></p>
+    </div>
+  </section>
+
+  <!-- Teacher screen -->
+  <section id="teacher-screen" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">老師教室</h2>
+      <p>請把下面的代碼寫在黑板上，學生輸入代碼即可加入。</p>
+      <div class="code-big" id="teacher-code">------</div>
+      <p>狀態：<span class="status-pill" id="teacher-status">大廳等候中</span></p>
+      <p>
+        <button class="btn" id="room-start-btn" type="button">開始測驗</button>
+        <button class="btn btn-secondary" id="room-pause-btn" type="button">暫停</button>
+        <button class="btn btn-secondary" id="room-resume-btn" type="button">重新開放</button>
+        <button class="btn btn-danger" id="room-end-btn" type="button">結束測驗</button>
+      </p>
+      <p><button class="btn btn-secondary" id="teacher-back-btn" type="button">回到首頁</button></p>
+      <p id="teacher-error" class="error hidden"></p>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">即時儀表板</h2>
+      <div class="stat-grid">
+        <div class="stat"><b id="stat-joined">0</b>已加入</div>
+        <div class="stat"><b id="stat-finished">0</b>已交卷</div>
+        <div class="stat"><b id="stat-avg">—</b>平均分（已交卷）</div>
+      </div>
+      <h3>排行榜</h3>
+      <div id="leaderboard"><p>尚無學生加入。</p></div>
+      <h3>每題答對率</h3>
+      <div id="accuracy"><p>尚無作答資料。</p></div>
+      <h3>寫作題作答（Q71、Q82，老師批改用）</h3>
+      <div id="written-list"><p>尚無寫作題作答。</p></div>
+    </div>
+  </section>
+
+  <!-- Quiz screen -->
+  <section id="quiz-screen" class="hidden">
+    <div id="lobby-card" class="card hidden">
+      <h2 style="margin-top:0" id="lobby-title">已加入教室，請稍候</h2>
+      <p id="lobby-text">老師還沒開始測驗，這個頁面會自動更新，請不要關掉。</p>
+      <p>教室代碼：<strong id="lobby-code"></strong></p>
+    </div>
+    <div id="quiz-body">
+      <div class="progress-wrap">
+        <div class="student-line" id="student-line"></div>
+        <div><span id="progress-text">已作答 0 / 86 題</span> · <span id="score-hint">自動計分 84 題（選擇題 76 ＋ 填空題 8），寫作題 2 題不計分</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div id="results" class="card">
+        <h2 style="margin-top:0">成績</h2>
+        <div class="score" id="score-line"></div>
+        <p id="score-detail"></p>
+        <p id="score-breakdown"></p>
+        <p><button class="btn btn-secondary" id="retry-btn" type="button">重新作答</button></p>
+      </div>
+
+      <nav class="tabs" id="tabs" aria-label="文章"></nav>
+      <div id="passages"></div>
+
+      <div class="card">
+        <p>作答完成後，請按下方「交卷」查看分數與詳解。寫作題不會自動計分。</p>
+        <button class="btn" id="submit-btn" type="button">交卷 / Submit all</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="submit-bar hidden" id="submit-bar">
+  <span id="bar-progress">已作答 0 / 86 題</span>
+  <button class="btn" id="submit-btn-2" type="button">交卷</button>
+</div>
+
+<script>
+(function () {
+  // ---------------------------------------------------------------------------
+  // Firebase 設定（Firebase Console → 專案設定 → 你的應用程式 → 網頁應用程式）
+  // 專案：Lesson 8 Ban-Doh Digital Quiz（免費 Spark 方案）
+  // 注意：此處的 apiKey 等值是 Firebase 網頁應用程式的公開識別設定，不是帳號
+  // 密碼；Firestore 的存取仍由安全性規則控制。請填入正確值後再使用教室模式。
+  // ---------------------------------------------------------------------------
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyA8UwMOBJ0Auk1aMgc48YoSZzbx_QjkE5Q",
+    authDomain: "lesson-8-ban-doh-digital-quiz.firebaseapp.com",
+    projectId: "lesson-8-ban-doh-digital-quiz",
+    storageBucket: "lesson-8-ban-doh-digital-quiz.firebasestorage.app",
+    messagingSenderId: "445498524782",
+    appId: "1:445498524782:web:714a8273d741e6a3a7927f",
+    measurementId: "G-R9ML0TMW90"
+  };
+  var FIREBASE_CONFIGURED = Object.keys(FIREBASE_CONFIG).every(function (k) {
+    return FIREBASE_CONFIG[k] && FIREBASE_CONFIG[k].indexOf('PASTE_FROM_FIREBASE_CONSOLE') !== 0;
+  });
+
+  var data = null;
+  var answers = {};   // id -> string (MC letter, fill-in text, written text)
+  var submitted = false;
+  var currentPassage = 0;
+  var mode = 'solo'; // 'solo' | 'teacher' | 'student'
+  var db = null;
+  var roomCode = '';
+  var participantId = '';
+  var roomStatus = '';
+  var participantsCache = [];
+  var answersCache = [];
+  var unsubs = [];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function norm(s) {
+    return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function labelFor(q) {
+    return q.part ? q.number + '(' + q.part + ')' : String(q.number);
+  }
+  function typeLabel(q) {
+    if (q.answer_type === 'multiple-choice') return '選擇題';
+    if (q.answer_type === 'fill-in') return '填空題';
+    return '寫作題';
+  }
+  function showEl(id, show) {
+    document.getElementById(id).classList.toggle('hidden', !show);
+  }
+  function setFbError(msg) {
+    var el = document.getElementById('fb-error');
+    if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+  function stopListeners() {
+    unsubs.forEach(function (u) { try { u(); } catch (e) {} });
+    unsubs = [];
+  }
+
+  // --- Firebase -------------------------------------------------------------
+  function initFirebase() {
+    if (db) return true;
+    if (!FIREBASE_CONFIGURED) {
+      setFbError('尚未填入 Firebase 設定，教室模式無法使用。請老師到 Firebase Console → 專案設定 → 你的應用程式，複製網頁應用程式設定填入本頁的 FIREBASE_CONFIG。');
+      return false;
+    }
+    if (typeof firebase === 'undefined' || !firebase.firestore) {
+      setFbError('無法載入 Firebase，請檢查網路連線後再試一次。');
+      return false;
+    }
+    try {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.firestore();
+      return true;
+    } catch (e) {
+      setFbError('Firebase 初始化失敗：' + e.message);
+      return false;
+    }
+  }
+  function roomRef(code) { return db.collection('rooms').doc(code); }
+  function genCode() { return String(Math.floor(100000 + Math.random() * 900000)); }
+  function genParticipantId() { return 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function gradedScore() {
+    return data.questions.filter(function (q) { return q.answer_type !== 'written' && isCorrect(q); }).length;
+  }
+  function updateParticipantDoc(extra) {
+    if (mode !== 'student' || !db || !roomCode || !participantId) return;
+    var patch = Object.assign({
+      answeredCount: answeredCount(),
+      score: gradedScore(),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, extra || {});
+    roomRef(roomCode).collection('participants').doc(participantId).set(patch, { merge: true }).catch(function (e) {
+      setFbError('同步分數失敗：' + e.message);
+    });
+  }
+  function saveAnswer(q) {
+    if (mode !== 'student' || !db || !roomCode || !participantId || roomStatus !== 'live') return;
+    var ok = isCorrect(q);
+    var doc = {
+      participantId: participantId,
+      questionId: q.id,
+      number: q.number,
+      part: q.part || null,
+      answer: answers[q.id] || '',
+      correct: ok,
+      score: ok === null ? null : (ok ? 1 : 0),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    roomRef(roomCode).collection('answers').doc(participantId + '_' + q.id).set(doc).then(function () {
+      updateParticipantDoc();
+    }).catch(function (e) {
+      setFbError('同步作答失敗：' + e.message);
+    });
+  }
+
+  // --- Mode selection -------------------------------------------------------
+  function setMode(m) {
+    mode = m;
+    ['solo', 'teacher', 'student'].forEach(function (k) {
+      document.getElementById('mode-' + k + '-btn').classList.toggle('active', k === m);
+    });
+    showEl('solo-actions', m === 'solo');
+    showEl('teacher-actions', m === 'teacher');
+    showEl('student-actions', m === 'student');
+    showEl('student-code-row', m === 'student');
+    setFbError('');
+    document.getElementById('code-error').classList.add('hidden');
+  }
+  document.getElementById('mode-solo-btn').addEventListener('click', function () { setMode('solo'); });
+  document.getElementById('mode-teacher-btn').addEventListener('click', function () { setMode('teacher'); });
+  document.getElementById('mode-student-btn').addEventListener('click', function () { setMode('student'); });
+
+  function identity() {
+    return {
+      name: document.getElementById('student-name').value.trim(),
+      cls: document.getElementById('student-class').value.trim(),
+      seat: document.getElementById('student-seat').value.trim()
+    };
+  }
+  function requireName() {
+    var name = identity().name;
+    if (!name) {
+      document.getElementById('name-error').classList.remove('hidden');
+      document.getElementById('student-name').focus();
+      return null;
+    }
+    document.getElementById('name-error').classList.add('hidden');
+    return identity();
+  }
+  function enterQuiz() {
+    var who = identity();
+    document.getElementById('student-line').textContent =
+      '考生：' + who.name + (who.cls ? '　班級：' + who.cls : '') + (who.seat ? '　座號：' + who.seat : '')
+      + (roomCode ? '　教室：' + roomCode : '');
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('teacher-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    document.getElementById('submit-bar').classList.remove('hidden');
+    renderTabs(); renderPassages();
+  }
+
+  // --- Teacher flow ---------------------------------------------------------
+  function statusLabel(s) {
+    return s === 'live' ? '進行中' : s === 'paused' ? '已暫停' : s === 'ended' ? '已結束' : '大廳等候中';
+  }
+  function updateTeacherStatus(s) {
+    roomStatus = s;
+    var pill = document.getElementById('teacher-status');
+    pill.textContent = statusLabel(s);
+    pill.className = 'status-pill' + (s === 'live' ? ' live' : s === 'ended' ? ' ended' : '');
+    document.getElementById('room-start-btn').disabled = (s === 'live' || s === 'ended');
+    document.getElementById('room-pause-btn').disabled = (s !== 'live');
+    document.getElementById('room-resume-btn').disabled = (s !== 'paused');
+    document.getElementById('room-end-btn').disabled = (s === 'ended');
+  }
+  function setRoomStatus(s) {
+    if (!db || !roomCode) return;
+    roomRef(roomCode).update({ status: s }).catch(function (e) {
+      var el = document.getElementById('teacher-error');
+      el.textContent = '更新教室狀態失敗：' + e.message;
+      el.classList.remove('hidden');
+    });
+  }
+  function listenDashboard() {
+    unsubs.push(roomRef(roomCode).collection('participants').onSnapshot(function (snap) {
+      participantsCache = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      renderDashboard();
+    }, function (e) {
+      var el = document.getElementById('teacher-error');
+      el.textContent = '讀取學生名單失敗：' + e.message;
+      el.classList.remove('hidden');
+    }));
+    unsubs.push(roomRef(roomCode).collection('answers').onSnapshot(function (snap) {
+      answersCache = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      renderDashboard();
+    }, function (e) {
+      var el = document.getElementById('teacher-error');
+      el.textContent = '讀取作答失敗：' + e.message;
+      el.classList.remove('hidden');
+    }));
+    unsubs.push(roomRef(roomCode).onSnapshot(function (snap) {
+      if (snap.exists) updateTeacherStatus(snap.data().status || 'lobby');
+    }));
+  }
+  function renderDashboard() {
+    document.getElementById('stat-joined').textContent = participantsCache.length;
+    var finished = participantsCache.filter(function (p) { return p.finished; });
+    document.getElementById('stat-finished').textContent = finished.length;
+    document.getElementById('stat-avg').textContent = finished.length
+      ? (finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length).toFixed(1) + ' / 84'
+      : '—';
+    var lb = document.getElementById('leaderboard');
+    if (!participantsCache.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
+    else {
+      var sorted = participantsCache.slice().sort(function (a, b) {
+        return (b.score || 0) - (a.score || 0) || (b.answeredCount || 0) - (a.answeredCount || 0);
+      });
+      lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th></tr>'
+        + sorted.map(function (p, i) {
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 86</td><td>' + (p.score || 0) + ' / 84</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td></tr>';
+        }).join('') + '</table>';
+    }
+    var acc = document.getElementById('accuracy');
+    if (!answersCache.length) { acc.innerHTML = '<p>尚無作答資料。</p>'; }
+    else {
+      acc.innerHTML = '<table><tr><th>題號</th><th>作答人數</th><th>答對率</th></tr>'
+        + data.questions.filter(function (q) { return q.answer_type !== 'written'; }).map(function (q) {
+          var list = answersCache.filter(function (a) { return a.questionId === q.id && a.correct !== null; });
+          if (!list.length) return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>0</td><td>—</td></tr>';
+          var ok = list.filter(function (a) { return a.correct; }).length;
+          return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>' + list.length + '</td><td>' + Math.round(ok / list.length * 100) + '%（' + ok + '/' + list.length + '）</td></tr>';
+        }).join('') + '</table>';
+    }
+    var wl = document.getElementById('written-list');
+    var written = answersCache.filter(function (a) {
+      var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
+      return q && q.answer_type === 'written' && (a.answer || '').trim() !== '';
+    });
+    if (!written.length) { wl.innerHTML = '<p>尚無寫作題作答。</p>'; }
+    else {
+      wl.innerHTML = written.map(function (a) {
+        var p = participantsCache.find(function (pp) { return pp.id === a.participantId; });
+        var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
+        return '<div class="card" style="margin-bottom:10px"><strong>Q' + esc(labelFor(q)) + ' · ' + esc(p ? p.name : a.participantId) + '</strong><p>' + esc(a.answer) + '</p><p>參考答案：' + esc(q.model_answer || '') + '</p></div>';
+      }).join('');
+    }
+  }
+  document.getElementById('create-room-btn').addEventListener('click', function () {
+    var who = requireName();
+    if (!who) return;
+    if (!initFirebase()) return;
+    roomCode = genCode();
+    roomRef(roomCode).set({
+      code: roomCode,
+      title: 'Lesson 8 Ban-Doh',
+      status: 'lobby',
+      teacherName: who.name,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function () {
+      document.getElementById('teacher-code').textContent = roomCode;
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('teacher-screen').classList.remove('hidden');
+      updateTeacherStatus('lobby');
+      listenDashboard();
+    }).catch(function (e) { setFbError('建立教室失敗：' + e.message); });
+  });
+  document.getElementById('room-start-btn').addEventListener('click', function () { setRoomStatus('live'); });
+  document.getElementById('room-pause-btn').addEventListener('click', function () { setRoomStatus('paused'); });
+  document.getElementById('room-resume-btn').addEventListener('click', function () { setRoomStatus('live'); });
+  document.getElementById('room-end-btn').addEventListener('click', function () { setRoomStatus('ended'); });
+  document.getElementById('teacher-back-btn').addEventListener('click', function () {
+    stopListeners();
+    roomCode = ''; roomStatus = '';
+    document.getElementById('teacher-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+  });
+
+  // --- Student flow ---------------------------------------------------------
+  function updateStudentView() {
+    var lobby = document.getElementById('lobby-card');
+    var body = document.getElementById('quiz-body');
+    if (mode !== 'student') { lobby.classList.add('hidden'); body.classList.remove('hidden'); return; }
+    if (roomStatus === 'live') {
+      lobby.classList.add('hidden');
+      body.classList.remove('hidden');
+      document.getElementById('submit-bar').classList.remove('hidden');
+    } else {
+      lobby.classList.remove('hidden');
+      body.classList.add('hidden');
+      document.getElementById('submit-bar').classList.add('hidden');
+      document.getElementById('lobby-code').textContent = roomCode;
+      document.getElementById('lobby-title').textContent =
+        roomStatus === 'ended' ? '測驗已結束' : roomStatus === 'paused' ? '老師已暫停測驗' : '已加入教室，請稍候';
+      document.getElementById('lobby-text').textContent =
+        roomStatus === 'ended' ? '老師已結束本次測驗，謝謝參與。' : '老師還沒開始測驗，這個頁面會自動更新，請不要關掉。';
+    }
+  }
+  document.getElementById('join-room-btn').addEventListener('click', function () {
+    var who = requireName();
+    if (!who) return;
+    var code = document.getElementById('room-code-input').value.replace(/\D/g, '').slice(0, 6);
+    var codeErr = document.getElementById('code-error');
+    if (!/^\d{6}$/.test(code)) {
+      codeErr.textContent = '教室代碼是黑板上的 6 位數字。';
+      codeErr.classList.remove('hidden');
+      return;
+    }
+    codeErr.classList.add('hidden');
+    if (!initFirebase()) return;
+    roomRef(code).get().then(function (snap) {
+      if (!snap.exists) { setFbError('找不到這個教室代碼，請再確認一次。'); return; }
+      var st = snap.data().status;
+      if (st === 'ended') { setFbError('這個教室的測驗已經結束，請向老師索取新的教室。'); return; }
+      roomCode = code;
+      roomStatus = st || 'lobby';
+      participantId = genParticipantId();
+      try { localStorage.setItem('l8-firebase-student', JSON.stringify({ roomCode: roomCode, participantId: participantId, name: who.name })); } catch (e) {}
+      return roomRef(code).collection('participants').doc(participantId).set({
+        name: who.name,
+        classLabel: who.cls || '',
+        seat: who.seat || '',
+        joinedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        answeredCount: 0,
+        score: 0,
+        finished: false
+      });
+    }).then(function () {
+      if (!roomCode) return;
+      enterQuiz();
+      updateStudentView();
+      unsubs.push(roomRef(roomCode).onSnapshot(function (snap) {
+        if (!snap.exists) return;
+        var s = snap.data().status || 'lobby';
+        var wasLive = roomStatus === 'live';
+        roomStatus = s;
+        updateStudentView();
+        if (s === 'ended' && wasLive && !submitted) submitAll();
+      }));
+    }).catch(function (e) { setFbError('加入教室失敗：' + e.message); });
+  });
+
+  // --- Existing quiz rendering / grading (unchanged logic) ------------------
+  function renderTabs() {
+    var tabs = document.getElementById('tabs');
+    tabs.innerHTML = '';
+    data.passages.forEach(function (p, i) {
+      var qs = data.questions.filter(function (q) { return q.passage_id === p.id; });
+      var done = qs.filter(function (q) { return (answers[q.id] || '').trim() !== ''; }).length;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab' + (i === currentPassage ? ' active' : '');
+      b.innerHTML = esc(p.number + ' · ' + p.title) + ' <span class="count">(' + done + '/' + qs.length + ')</span>';
+      b.addEventListener('click', function () { currentPassage = i; renderTabs(); renderPassages(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function renderPassages() {
+    var wrap = document.getElementById('passages');
+    wrap.innerHTML = '';
+    data.passages.forEach(function (p, i) {
+      var sec = document.createElement('section');
+      sec.className = 'card' + (i === currentPassage ? '' : ' hidden');
+      sec.id = p.id;
+      var paras = p.text.split(/\n\s*\n/).map(function (para) {
+        return '<p>' + esc(para) + '</p>';
+      }).join('');
+      var qs = data.questions.filter(function (q) { return q.passage_id === p.id; });
+      var html = '<h2>' + esc(p.number + '. ' + p.title) + '</h2>'
+        + '<p><strong>' + esc(p.section) + '</strong> · Q' + esc(p.questions) + '</p>'
+        + '<div class="passage-text">' + paras + '</div>';
+      qs.forEach(function (q) {
+        html += renderQuestion(q);
+      });
+      sec.innerHTML = html;
+      wrap.appendChild(sec);
+    });
+    bindInputs();
+    if (submitted) { showFeedback(); }
+    updateProgress();
+  }
+
+  function renderQuestion(q) {
+    var out = '<div class="question" id="q-' + esc(q.id) + '">';
+    out += '<h3>Q' + esc(labelFor(q)) + '<span class="badge' + (q.answer_type === 'written' ? ' written' : '') + '">' + esc(typeLabel(q)) + '</span></h3>';
+    out += '<p>' + esc(q.prompt) + '</p>';
+    if (q.answer_type === 'multiple-choice') {
+      Object.keys(q.options).forEach(function (letter) {
+        var checked = answers[q.id] === letter ? ' checked' : '';
+        out += '<label class="opt"><input type="radio" name="q-' + esc(q.id) + '" value="' + esc(letter) + '"' + checked + '> <strong>' + esc(letter) + '.</strong> ' + esc(q.options[letter]) + '</label>';
+      });
+    } else if (q.answer_type === 'fill-in') {
+      out += '<input type="text" data-qid="' + esc(q.id) + '" placeholder="請輸入答案" value="' + esc(answers[q.id] || '') + '" autocomplete="off">';
+    } else {
+      out += '<textarea data-qid="' + esc(q.id) + '" placeholder="請用英文作答">' + esc(answers[q.id] || '') + '</textarea>';
+      out += '<p>此題不計分，交卷後會顯示參考答案，請老師批改。</p>';
+    }
+    out += '<div class="feedback" id="fb-' + esc(q.id) + '"></div>';
+    out += '</div>';
+    return out;
+  }
+
+  function bindInputs() {
+    document.querySelectorAll('#passages input[type="radio"]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        var qid = el.name.replace(/^q-/, '');
+        answers[qid] = el.value;
+        updateProgress(); renderTabs();
+        if (mode === 'student') { var q = data.questions.find(function (qq) { return qq.id === qid; }); if (q) saveAnswer(q); }
+      });
+    });
+    document.querySelectorAll('#passages input[type="text"], #passages textarea').forEach(function (el) {
+      el.addEventListener('input', function () {
+        var qid = el.getAttribute('data-qid');
+        answers[qid] = el.value;
+        updateProgress(); renderTabs();
+        if (mode === 'student') { var q = data.questions.find(function (qq) { return qq.id === qid; }); if (q) saveAnswer(q); }
+      });
+    });
+  }
+
+  function answeredCount() {
+    return data.questions.filter(function (q) { return (answers[q.id] || '').trim() !== ''; }).length;
+  }
+
+  function updateProgress() {
+    var done = answeredCount();
+    var total = data.questions.length;
+    document.getElementById('progress-text').textContent = '已作答 ' + done + ' / ' + total + ' 題';
+    document.getElementById('bar-progress').textContent = '已作答 ' + done + ' / ' + total + ' 題';
+    document.getElementById('progress-fill').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+  }
+
+  function isCorrect(q) {
+    if (q.answer_type === 'multiple-choice') {
+      return (answers[q.id] || '') === q.correct_answer;
+    }
+    if (q.answer_type === 'fill-in') {
+      var accepted = q.accepted_answers && q.accepted_answers.length ? q.accepted_answers : [q.correct_text];
+      var v = norm(answers[q.id]);
+      return v !== '' && accepted.some(function (a) { return norm(a) === v; });
+    }
+    return null; // written: not graded
+  }
+
+  function showFeedback() {
+    data.questions.forEach(function (q) {
+      var fb = document.getElementById('fb-' + q.id);
+      if (!fb) return;
+      var box = document.getElementById('q-' + q.id);
+      var ok = isCorrect(q);
+      fb.classList.add('show');
+      var ansText = (q.correct_answer === q.correct_text) ? (q.correct_text || '')
+        : (q.correct_answer + '. ' + (q.correct_text || ''));
+      if (q.answer_type === 'written') {
+        fb.className = 'feedback show written';
+        var mine = (answers[q.id] || '').trim();
+        fb.innerHTML = '<strong>' + (mine ? '已作答，未計分。' : '未作答，未計分。') + '</strong><br>參考答案：' + esc(q.model_answer || '') + '<br>' + esc(q.explanation || '');
+        if (box) box.style.borderTop = '';
+      } else if (ok) {
+        fb.className = 'feedback show correct';
+        fb.innerHTML = '<strong>✓ 答對</strong><br>正確答案：' + esc(ansText) + '<br>' + esc(q.explanation || '');
+      } else {
+        fb.className = 'feedback show wrong';
+        var yours = (answers[q.id] || '').trim();
+        var yoursText = q.answer_type === 'multiple-choice' && yours && q.options[yours]
+          ? yours + '. ' + q.options[yours] : (yours || '（未作答）');
+        fb.innerHTML = '<strong>✗ 答錯</strong>　你的答案：' + esc(yoursText) + '<br>正確答案：' + esc(ansText) + '<br>' + esc(q.explanation || '');
+      }
+    });
+  }
+
+  function submitAll() {
+    submitted = true;
+    var graded = data.questions.filter(function (q) { return q.answer_type !== 'written'; });
+    var correct = graded.filter(function (q) { return isCorrect(q); }).length;
+    var cloze = graded.filter(function (q) { return q.number >= 1 && q.number <= 60; });
+    var clozeCorrect = cloze.filter(function (q) { return isCorrect(q); }).length;
+    var reading = graded.filter(function (q) { return q.number >= 61; });
+    var readingCorrect = reading.filter(function (q) { return isCorrect(q); }).length;
+    var pct = graded.length ? Math.round(correct / graded.length * 100) : 0;
+    document.getElementById('score-line').textContent = correct + ' / ' + graded.length + '（' + pct + '%）';
+    document.getElementById('score-detail').textContent =
+      '自動計分題共 ' + graded.length + ' 題，答對 ' + correct + ' 題。寫作題 Q71、Q82 共 2 題不計分，請對照參考答案或請老師批改。';
+    document.getElementById('score-breakdown').textContent =
+      '克漏字 Q1–60：' + clozeCorrect + ' / ' + cloze.length + '　·　閱讀測驗自動計分題 Q61–82：' + readingCorrect + ' / ' + reading.length;
+    document.getElementById('results').classList.add('show');
+    showFeedback();
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+    if (mode === 'student') {
+      updateParticipantDoc({ finished: true, finishedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      data.questions.forEach(function (q) { saveAnswer(q); });
+    }
+  }
+
+  function resetAll() {
+    answers = {};
+    submitted = false;
+    document.getElementById('results').classList.remove('show');
+    renderTabs(); renderPassages();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('start-btn').addEventListener('click', function () {
+    if (!requireName()) return;
+    mode = 'solo';
+    enterQuiz();
+  });
+  document.getElementById('submit-btn').addEventListener('click', submitAll);
+  document.getElementById('submit-btn-2').addEventListener('click', submitAll);
+  document.getElementById('retry-btn').addEventListener('click', resetAll);
+
+  if (!FIREBASE_CONFIGURED) {
+    document.getElementById('fb-config-warning').classList.remove('hidden');
+  }
+
+  fetch('quiz.json')
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (json) {
+      data = json;
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    })
+    .catch(function (e) {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('load-error').classList.remove('hidden');
+    });
+})();
+</script>
+</body>
+</html>

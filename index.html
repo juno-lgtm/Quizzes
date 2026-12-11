@@ -41,11 +41,25 @@
   table { width: 100%; border-collapse: collapse; font-size: .95rem; }
   th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 6px; text-align: left; }
   th { background: #f9fafb; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; position: sticky; top: 0; background: #f3f4f6; padding: 10px 0; z-index: 5; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; position: sticky; top: 64px; background: #f3f4f6; padding: 10px 0; z-index: 5; }
   .tab { border: 2px solid #0f766e; background: #fff; color: #0f766e; border-radius: 999px; padding: 10px 14px; min-height: 44px; cursor: pointer; font-weight: 600; }
   .tab.active { background: #0f766e; color: #fff; }
   .tab .count { font-weight: 400; opacity: .85; }
-  .passage-text p { margin: 0 0 12px; }
+  /* Sticky timer / progress top bar (visible while answering) */
+  #topbar { position: sticky; top: 0; z-index: 30; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .topbar-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 10px 14px; font-size: 1rem; }
+  .topbar-item strong { color: #0f766e; font-size: 1.1rem; }
+  .topbar-progress { height: 8px; background: #e5e7eb; }
+  #topbar-fill { height: 100%; background: #0f766e; width: 0%; transition: width .3s; }
+  /* Collapsible passage (only the passage text collapses; questions stay visible) */
+  .passage-toggle { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; background: #f9fafb; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 12px 14px; min-height: 52px; cursor: pointer; font-size: 1.05rem; font-weight: 700; color: #0f766e; text-align: left; }
+  .passage-toggle:hover { border-color: #0f766e; }
+  .passage-toggle .toggle-label { font-size: .9rem; font-weight: 700; white-space: nowrap; background: #0f766e; color: #fff; border-radius: 999px; padding: 5px 12px; }
+  .passage-meta { margin: 10px 0 0; }
+  .passage-text.collapsed { display: none; }
+  /* Teacher dashboard tables: scroll inside the card on narrow screens instead of overflowing the page */
+  #leaderboard, #accuracy { overflow-x: auto; }
+  #leaderboard table, #accuracy table { min-width: 480px; }
   .passage-text { background: #f9fafb; border-left: 4px solid #0f766e; padding: 14px; border-radius: 0 8px 8px 0; }
   .question { border-top: 1px solid #e5e7eb; padding: 18px 0; }
   .question h3 { margin: 0 0 8px; font-size: 1.05rem; }
@@ -79,6 +93,16 @@
     main { padding: 12px 10px 140px; }
     .card { padding: 16px 14px; }
     .code-big { font-size: 2.2rem; letter-spacing: .2em; }
+    .tabs { top: 84px; }
+    .tab { padding: 8px 10px; font-size: .92rem; min-height: 44px; }
+    .topbar-row { gap: 10px; padding: 8px 12px; font-size: .95rem; }
+    .topbar-item strong { font-size: 1.05rem; }
+    .passage-toggle { padding: 12px; font-size: 1rem; min-height: 52px; }
+    .passage-toggle .toggle-label { padding: 5px 10px; }
+    .question h3 { font-size: 1rem; }
+    .opt { padding: 12px; }
+    .submit-bar { padding: 10px; }
+    table { font-size: .85rem; }
   }
 </style>
 </head>
@@ -197,6 +221,14 @@
 
   <!-- Quiz screen -->
   <section id="quiz-screen" class="hidden">
+    <div id="topbar">
+      <div class="topbar-row">
+        <span class="topbar-item">用時 <strong id="timer-text">00:00</strong></span>
+        <span class="topbar-item">已答 <strong id="topbar-count">0 / 84</strong></span>
+        <span class="topbar-item" id="topbar-pct">0%</span>
+      </div>
+      <div class="topbar-progress"><div id="topbar-fill"></div></div>
+    </div>
     <div id="lobby-card" class="card hidden">
       <h2 style="margin-top:0" id="lobby-title">已加入教室，請稍候</h2>
       <p id="lobby-text">老師還沒開始測驗，這個頁面會自動更新，請不要關掉。</p>
@@ -272,6 +304,9 @@
   var participantsCache = [];
   var answersCache = [];
   var unsubs = [];
+  var attemptStartMs = null; // when the current attempt started (ms since epoch)
+  var timerId = null;
+  var passageCollapsed = {}; // passage id -> true/false (user choice kept across tab switches)
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -669,6 +704,10 @@
     document.getElementById('teacher-screen').classList.add('hidden');
     document.getElementById('quiz-screen').classList.remove('hidden');
     document.getElementById('submit-bar').classList.remove('hidden');
+    // Timer: solo practice starts timing immediately; a live student starts
+    // timing when the teacher starts the quiz (see updateStudentView).
+    resetTimer();
+    if (mode !== 'student') startTimer();
     renderTabs(); renderPassages();
   }
 
@@ -800,6 +839,7 @@
       lobby.classList.add('hidden');
       body.classList.remove('hidden');
       document.getElementById('submit-bar').classList.remove('hidden');
+      startTimer(); // live quiz just started (or student just joined a live room)
     } else {
       lobby.classList.remove('hidden');
       body.classList.add('hidden');
@@ -877,6 +917,11 @@
   function renderPassages() {
     var wrap = document.getElementById('passages');
     wrap.innerHTML = '';
+    // On a phone the passage text starts collapsed so the questions are
+    // reachable without scrolling past ~1600 characters of text; the title
+    // stays visible as a big tap target. On desktop it starts expanded.
+    // A choice the student already made for a passage is kept.
+    var isMobile = window.matchMedia('(max-width: 700px)').matches;
     data.passages.forEach(function (p, i) {
       var sec = document.createElement('section');
       sec.className = 'card' + (i === currentPassage ? '' : ' hidden');
@@ -885,9 +930,14 @@
         return '<p>' + esc(para) + '</p>';
       }).join('');
       var qs = data.questions.filter(function (q) { return q.passage_id === p.id; });
-      var html = '<h2>' + esc(p.number + '. ' + p.title) + '</h2>'
-        + '<p><strong>' + esc(p.section) + '</strong> · Q' + esc(p.questions) + '</p>'
-        + '<div class="passage-text">' + paras + '</div>';
+      var collapsed = passageCollapsed.hasOwnProperty(p.id) ? passageCollapsed[p.id] : isMobile;
+      passageCollapsed[p.id] = collapsed;
+      var html = '<div class="passage-head">'
+        + '<button type="button" class="passage-toggle" data-pid="' + esc(p.id) + '" aria-expanded="' + (!collapsed) + '">'
+        + '<span>' + esc(p.number + '. ' + p.title) + '</span>'
+        + '<span class="toggle-label">' + (collapsed ? '展開文章 ▼' : '收起文章 ▲') + '</span></button>'
+        + '<p class="passage-meta"><strong>' + esc(p.section) + '</strong> · Q' + esc(p.questions) + '</p></div>'
+        + '<div class="passage-text' + (collapsed ? ' collapsed' : '') + '" id="pt-' + esc(p.id) + '">' + paras + '</div>';
       qs.forEach(function (q) {
         html += renderQuestion(q);
       });
@@ -895,8 +945,26 @@
       wrap.appendChild(sec);
     });
     bindInputs();
+    bindPassageToggles();
     if (submitted) { showFeedback(); }
     updateProgress();
+  }
+
+  // Toggle only the passage text (questions stay visible, answers are kept:
+  // nothing is re-rendered, only the text div is shown/hidden).
+  function bindPassageToggles() {
+    document.querySelectorAll('#passages .passage-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pid = btn.getAttribute('data-pid');
+        var nowCollapsed = !passageCollapsed[pid];
+        passageCollapsed[pid] = nowCollapsed;
+        var txt = document.getElementById('pt-' + pid);
+        if (txt) txt.classList.toggle('collapsed', nowCollapsed);
+        btn.setAttribute('aria-expanded', String(!nowCollapsed));
+        var lab = btn.querySelector('.toggle-label');
+        if (lab) lab.textContent = nowCollapsed ? '展開文章 ▼' : '收起文章 ▲';
+      });
+    });
   }
 
   function renderQuestion(q) {
@@ -942,12 +1010,53 @@
     return data.questions.filter(function (q) { return (answers[q.id] || '').trim() !== ''; }).length;
   }
 
+  function gradedAnsweredCount() {
+    return data.questions.filter(function (q) { return q.answer_type !== 'written' && (answers[q.id] || '').trim() !== ''; }).length;
+  }
+
+  function gradedTotal() {
+    return data.questions.filter(function (q) { return q.answer_type !== 'written'; }).length;
+  }
+
+  // --- Attempt timer (mm:ss, shown in the sticky top bar) ------------------
+  function fmtElapsed(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var m = Math.floor(s / 60);
+    s = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function updateTimerText() {
+    var el = document.getElementById('timer-text');
+    if (el) el.textContent = attemptStartMs == null ? '00:00' : fmtElapsed(Date.now() - attemptStartMs);
+  }
+  function startTimer() {
+    if (timerId) return; // already running
+    if (attemptStartMs == null) attemptStartMs = Date.now();
+    updateTimerText();
+    timerId = setInterval(updateTimerText, 1000);
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    updateTimerText(); // freeze the final time on screen
+  }
+  function resetTimer() {
+    stopTimer();
+    attemptStartMs = null;
+    updateTimerText();
+  }
+
   function updateProgress() {
-    var done = answeredCount();
-    var total = data.questions.length;
-    document.getElementById('progress-text').textContent = '已作答 ' + done + ' / ' + total + ' 題';
+    var done = gradedAnsweredCount();
+    var total = gradedTotal();
+    document.getElementById('progress-text').textContent = '已作答 ' + done + ' / ' + total + ' 題（自動計分）';
     document.getElementById('bar-progress').textContent = '已作答 ' + done + ' / ' + total + ' 題';
     document.getElementById('progress-fill').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    var tc = document.getElementById('topbar-count');
+    if (tc) tc.textContent = done + ' / ' + total;
+    var tp = document.getElementById('topbar-pct');
+    if (tp) tp.textContent = (total ? Math.round(done / total * 100) : 0) + '%';
+    var tf = document.getElementById('topbar-fill');
+    if (tf) tf.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
   }
 
   function isCorrect(q) {
@@ -991,6 +1100,7 @@
 
   function submitAll() {
     submitted = true;
+    stopTimer(); // freeze the elapsed time in the top bar
     var graded = data.questions.filter(function (q) { return q.answer_type !== 'written'; });
     var correct = graded.filter(function (q) { return isCorrect(q); }).length;
     var cloze = graded.filter(function (q) { return q.number >= 1 && q.number <= 60; });
@@ -1016,6 +1126,8 @@
   function resetAll() {
     answers = {};
     submitted = false;
+    resetTimer();
+    startTimer(); // a fresh attempt starts timing again immediately
     document.getElementById('results').classList.remove('show');
     renderTabs(); renderPassages();
     window.scrollTo({ top: 0, behavior: 'smooth' });

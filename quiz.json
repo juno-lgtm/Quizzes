@@ -1,16 +1,16 @@
 {
   "title": "Lesson 8 Ban-Doh — Digital Quiz",
   "lesson": "Lesson 8 Ban-Doh",
-  "source": "L8_Cloze_Tests_Student__2___1.docx (Integrated Cloze Tests and Reading Comprehension)",
+  "source": "L8_Cloze_Tests_Student.pdf (Integrated Cloze Tests and Reading Comprehension)",
   "source_note": "The source worksheet had no answer key. Correct answers and explanations were worked out from the passages.",
-  "total_question_numbers": 82,
-  "total_answer_items": 86,
+  "total_question_numbers": 80,
+  "total_answer_items": 84,
   "counts": {
     "multiple_choice": 76,
     "fill_in": 8,
-    "written": 2
+    "written": 0
   },
-  "scoring_note": "Questions 1-60 are the cloze tests (the original worksheet scored these out of 60). Questions 61-82 are reading comprehension. Questions 71 and 82 are written answers for teacher review and are not auto-graded. Fill-in questions 69 and 80 each have three blanks, counted as separate items here, so there are 86 answer items for 82 question numbers.",
+  "scoring_note": "Questions 1-60 are the cloze tests (the original worksheet scored these out of 60). Questions 61-80 are reading comprehension. All 84 answer items are auto-graded (76 multiple-choice + 8 fill-in); there are no written questions in this PDF edition. Fill-in questions 69 and 79 each have three blanks, counted as separate items here, so there are 84 answer items for 80 question numbers.",
   "passages": [
     {
       "id": "passage-1",
@@ -65,7 +65,7 @@
       "number": 7,
       "title": "Taiwan Can Help",
       "section": "Reading Comprehension (GSAT & TOEFL style)",
-      "questions": "61-71",
+      "questions": "61-70",
       "text": "Paragraph 1: In early 2020, as COVID-19 spread around the world, hospitals in many countries ran short of face masks. [A] Taiwan, which had quickly added dozens of new production lines, was soon producing more than ten million masks a day. [B] On April 1, 2020, the government announced that it would donate ten million masks to the United States, European countries, and its diplomatic allies. [C] The donations came with a simple slogan: \"Taiwan Can Help.\" [D]\n\nParagraph 2: Ordinary citizens took part, too. Under a program called \"Taiwan Can Help, Health for All,\" people could give up part of their own mask rations so that the masks could be sent overseas. Within 24 hours, more than 120,000 people had joined, donating over one million masks. By the middle of the year, Taiwan had sent tens of millions of masks to frontline workers around the world.\n\nParagraph 3: The spirit of \"Taiwan Can Help\" goes beyond masks. When a powerful earthquake struck Turkey in February 2023, Taiwan sent 130 rescuers and five rescue dogs within days. Many team members remembered that in 1999, Turkey had been one of the first countries to send rescuers to Taiwan after the 921 Earthquake. According to Turkish media, the Taiwanese team arrived with a message: \"We are here as a thank you for 1999.\"\n\nParagraph 4: Yet Taiwan's ability to help does not always bring it a seat at the table. Taiwan attended the World Health Assembly (WHA), the World Health Organization's yearly decision-making meeting, as an observer from 2009 to 2016, but it has not been invited since 2017. China, which considers Taiwan part of its territory, argues that Taiwan's participation must follow its \"one-China principle.\" Taiwan and its supporters, on the other hand, say that diseases do not stop at borders and that health should not be political. In May 2026, Taiwan was left out for the tenth year in a row.\n\nParagraph 5: For this reason, many Taiwanese see international visibility as more than a matter of pride. Every donation, rescue mission, and medical exchange is a chance to show the world what Taiwan can offer. Supporters of the campaign argue that helping others is not about getting something in exchange; it is about being a good neighbor in the global community."
     },
     {
@@ -73,7 +73,7 @@
       "number": 8,
       "title": "The Chipmaker the World Depends On",
       "section": "Reading Comprehension (GSAT & TOEFL style)",
-      "questions": "72-82",
+      "questions": "71-80",
       "text": "Paragraph 1: Look inside almost any smartphone, laptop, or AI server, and there is a good chance you will find a chip made in Taiwan. Most of these chips come from one company: Taiwan Semiconductor Manufacturing Company, better known as TSMC. Although few people outside the tech world knew its name twenty years ago, TSMC is now one of the most valuable companies on Earth.\n\nParagraph 2: TSMC's success originated in a simple but bold idea. When Morris Chang founded the company in Hsinchu in 1987, most chip companies both designed and made their own chips. Chang believed that many companies would prefer to focus on design and leave manufacturing to someone else. TSMC would make chips for them in exchange for a fee and would never compete with its customers by selling its own products. This \"foundry\" model allowed companies such as Apple, Nvidia, and AMD to grow without building their own factories, which can now cost more than twenty billion U.S. dollars each.\n\nParagraph 3: Today, TSMC controls about three-quarters of the global contract chipmaking market, according to the research firm Counterpoint. Its lead is even greater in the most advanced chips, which power AI systems and high-end phones. As demand for AI has exploded, TSMC's factories in Hsinchu, Taichung, Tainan, and Kaohsiung have been running at full speed.\n\nParagraph 4: However, this success brings both pride and worry. [A] Because so much of the world's chip supply is concentrated in one place, any disaster in Taiwan — an earthquake, a drought, or a political crisis — could cause shortages around the globe. [B] Some people believe this makes Taiwan's chip industry a \"silicon shield\" that gives the world a reason to keep the island safe; others doubt that chips alone can guarantee its security. [C] To reduce such risks, TSMC has begun building factories abroad. [D] Its plant in Arizona has started producing chips for Apple and Nvidia, a factory in Kumamoto, Japan, began mass production at the end of 2024, and another is under construction in Dresden, Germany.\n\nParagraph 5: These overseas projects have not been easy. Building costs are higher, and finding skilled workers has been a challenge. Still, the company's most advanced research remains in Taiwan. For many Taiwanese, TSMC has become more than a business; it is a symbol of how a small island can play a giant role in the modern world."
     }
   ],
@@ -1371,20 +1371,6 @@
       "id": "71",
       "number": 71,
       "part": null,
-      "passage_id": "passage-7",
-      "answer_type": "written",
-      "prompt": "According to paragraph 5, why do many Taiwanese see international visibility as more than a matter of pride? Answer in English (no more than 25 words).",
-      "options": null,
-      "correct_answer": null,
-      "correct_text": null,
-      "explanation": "Written answer for teacher review; not auto-graded. The model answer below is a guide.",
-      "model_answer": "It is a chance to show the world what Taiwan can offer as a good neighbor in the global community. (20 words)",
-      "accepted_answers": null
-    },
-    {
-      "id": "72",
-      "number": 72,
-      "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
       "prompt": "What is the passage mainly about?",
@@ -1400,8 +1386,8 @@
       "model_answer": null
     },
     {
-      "id": "73",
-      "number": 73,
+      "id": "72",
+      "number": 72,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
@@ -1418,8 +1404,8 @@
       "model_answer": null
     },
     {
-      "id": "74",
-      "number": 74,
+      "id": "73",
+      "number": 73,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
@@ -1436,8 +1422,8 @@
       "model_answer": null
     },
     {
-      "id": "75",
-      "number": 75,
+      "id": "74",
+      "number": 74,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
@@ -1454,8 +1440,8 @@
       "model_answer": null
     },
     {
-      "id": "76",
-      "number": 76,
+      "id": "75",
+      "number": 75,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
@@ -1472,8 +1458,8 @@
       "model_answer": null
     },
     {
-      "id": "77",
-      "number": 77,
+      "id": "76",
+      "number": 76,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
@@ -1490,8 +1476,8 @@
       "model_answer": null
     },
     {
-      "id": "78",
-      "number": 78,
+      "id": "77",
+      "number": 77,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
@@ -1508,8 +1494,8 @@
       "model_answer": null
     },
     {
-      "id": "79",
-      "number": 79,
+      "id": "78",
+      "number": 78,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "multiple-choice",
@@ -1526,8 +1512,8 @@
       "model_answer": null
     },
     {
-      "id": "80a",
-      "number": 80,
+      "id": "79a",
+      "number": 79,
       "part": "a",
       "passage_id": "passage-8",
       "answer_type": "fill-in",
@@ -1543,8 +1529,8 @@
       ]
     },
     {
-      "id": "80b",
-      "number": 80,
+      "id": "79b",
+      "number": 79,
       "part": "b",
       "passage_id": "passage-8",
       "answer_type": "fill-in",
@@ -1559,8 +1545,8 @@
       ]
     },
     {
-      "id": "80c",
-      "number": 80,
+      "id": "79c",
+      "number": 79,
       "part": "c",
       "passage_id": "passage-8",
       "answer_type": "fill-in",
@@ -1578,8 +1564,8 @@
       ]
     },
     {
-      "id": "81",
-      "number": 81,
+      "id": "80",
+      "number": 80,
       "part": null,
       "passage_id": "passage-8",
       "answer_type": "fill-in",
@@ -1592,20 +1578,6 @@
       "accepted_answers": [
         "silicon shield"
       ]
-    },
-    {
-      "id": "82",
-      "number": 82,
-      "part": null,
-      "passage_id": "passage-8",
-      "answer_type": "written",
-      "prompt": "According to paragraph 5, what TWO difficulties has TSMC faced in building factories overseas? Answer in English.",
-      "options": null,
-      "correct_answer": null,
-      "correct_text": null,
-      "explanation": "Written answer for teacher review; not auto-graded. The model answer below is a guide.",
-      "model_answer": "Building costs are higher, and finding skilled workers has been a challenge.",
-      "accepted_answers": null
     }
   ]
 }

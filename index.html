@@ -117,7 +117,7 @@
 <body>
 <header>
   <h1>Lesson 8 Ban-Doh — Digital Quiz</h1>
-  <p>綜合測驗 · Integrated Cloze Tests ＋ 閱讀測驗 · 82 題（86 個作答項目）</p>
+  <p>綜合測驗 · Integrated Cloze Tests ＋ 閱讀測驗 · 80 題（84 個作答項目）</p>
 </header>
 <main>
   <div id="loading" class="card">正在載入題目（quiz.json）…</div>
@@ -147,8 +147,8 @@
     </div>
     <div class="card">
       <h2 style="margin-top:0">開始測驗</h2>
-      <p>共 82 題，分為 8 篇文章：克漏字測驗 Q1–60（6 篇），閱讀測驗 Q61–71〈Taiwan Can Help〉、Q72–82〈The Chipmaker the World Depends On〉。</p>
-      <p>自動計分共 84 題：選擇題 76 題、填空題 8 題。寫作題 Q71、Q82 不計分，交卷後會顯示參考答案，請老師批改。</p>
+      <p>共 80 題，分為 8 篇文章：克漏字測驗 Q1–60（6 篇），閱讀測驗 Q61–70〈Taiwan Can Help〉、Q71–80〈The Chipmaker the World Depends On〉。</p>
+      <p>全部 84 題自動計分：選擇題 76 題、填空題 8 題，總分 100 分。</p>
 
       <div class="mode-row" role="group" aria-label="測驗方式">
         <button type="button" class="mode-btn active" id="mode-solo-btn">自己練習<small>個人作答，不連線；登入後存歷史成績</small></button>
@@ -199,7 +199,7 @@
       <p>
         <button class="btn" id="export-csv-btn" type="button">匯出成績 CSV</button>
       </p>
-      <p>CSV 每一位學生一行：姓名、班級、座號、Email、總成績、克漏字、閱讀、完成時間、Q71／Q82 作答情形，再加上每題 Q1–Q82 的對錯（1＝答對、0＝答錯或未作答，寫作題留空）。下載後可用 Excel 開啟。</p>
+      <p>CSV 每一位學生一行：姓名、班級、座號、Email、總成績（滿分 100 分）、答對題數（滿分 84 題）、克漏字、閱讀、完成時間，再加上每題 Q1–Q80 的對錯（1＝答對、0＝答錯或未作答）。下載後可用 Excel 開啟。</p>
       <div class="stat-grid">
         <div class="stat"><b id="stat-joined">0</b>已加入</div>
         <div class="stat"><b id="stat-finished">0</b>已交卷</div>
@@ -209,8 +209,6 @@
       <div id="leaderboard"><p>尚無學生加入。</p></div>
       <h3>每題答對率</h3>
       <div id="accuracy"><p>尚無作答資料。</p></div>
-      <h3>寫作題作答（Q71、Q82，老師批改用）</h3>
-      <div id="written-list"><p>尚無寫作題作答。</p></div>
     </div>
   </section>
 
@@ -238,7 +236,7 @@
   <section id="teacher-history-screen" class="hidden">
     <div class="card">
       <h2 style="margin-top:0">老師歷史成績</h2>
-      <p>列出你開過的所有教室（最新在前）。點一下可以回看該次測驗的成績、排行榜、每題答對率和寫作題作答，也可以再匯出 CSV。已結束的教室也可以回看。</p>
+      <p>列出你開過的所有教室（最新在前）。點一下可以回看該次測驗的成績、排行榜和每題答對率，也可以再匯出 CSV。已結束的教室也可以回看。</p>
       <p><button class="btn btn-secondary" id="teacher-history-back-btn" type="button">回到首頁</button></p>
       <p id="teacher-history-error" class="error hidden"></p>
       <p id="teacher-history-note" class="hidden"></p>
@@ -260,8 +258,6 @@
       <div id="th-detail-leaderboard"><p>尚無學生加入。</p></div>
       <h3>每題答對率</h3>
       <div id="th-detail-accuracy"><p>尚無作答資料。</p></div>
-      <h3>寫作題作答（Q71、Q82，老師批改用）</h3>
-      <div id="th-detail-written"><p>尚無寫作題作答。</p></div>
     </div>
   </section>
 
@@ -283,7 +279,7 @@
     <div id="quiz-body">
       <div class="progress-wrap">
         <div class="student-line" id="student-line"></div>
-        <div><span id="progress-text">已作答 0 / 86 題</span> · <span id="score-hint">自動計分 84 題（選擇題 76 ＋ 填空題 8），寫作題 2 題不計分</span></div>
+        <div><span id="progress-text">已作答 0 / 84 題</span> · <span id="score-hint">自動計分 84 題（選擇題 76 ＋ 填空題 8），總分 100 分</span></div>
         <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
 
@@ -305,7 +301,7 @@
       <div id="passages"></div>
 
       <div class="card">
-        <p>作答完成後，請按下方「交卷」查看分數與詳解。寫作題不會自動計分。</p>
+        <p>作答完成後，請按下方「交卷」查看分數與詳解。</p>
         <button class="btn" id="submit-btn" type="button">交卷 / Submit all</button>
       </div>
     </div>
@@ -313,7 +309,7 @@
 </main>
 
 <div class="submit-bar hidden" id="submit-bar">
-  <span id="bar-progress">已作答 0 / 86 題</span>
+  <span id="bar-progress">已作答 0 / 84 題</span>
   <button class="btn" id="submit-btn-2" type="button">交卷</button>
 </div>
 
@@ -499,6 +495,17 @@
   function participantDocId() { return currentUser ? currentUser.uid : ''; }
   function gradedScore() {
     return data.questions.filter(function (q) { return q.answer_type !== 'written' && isCorrect(q); }).length;
+  }
+  // Total score is scaled to 100: to100(correct, total) = round(correct/total*100).
+  // Raw counts (e.g. 42/84) are still stored in Firestore and shown next to the
+  // scaled score, so the scaling is display-only and grading is unchanged.
+  function to100(correct, total) {
+    total = total || 84;
+    return total ? Math.round(correct * 100 / total) : 0;
+  }
+  function avgTo100(avgRaw, total) {
+    total = total || 84;
+    return total ? (avgRaw * 100 / total).toFixed(1) : '—';
   }
   function updateParticipantDoc(extra) {
     if (mode !== 'student' || !db || !roomCode || !participantId) return;
@@ -736,9 +743,9 @@
         historyAttempts.forEach(function (a) {
           var b = document.createElement('button');
           b.type = 'button'; b.className = 'history-item';
-          b.innerHTML = '<b>' + a.total + ' / ' + a.totalOutOf + '</b> · ' + esc(fmtDate(a.createdAt, a.submittedAtLocal))
+          b.innerHTML = '<b>' + to100(a.total, a.totalOutOf) + ' / 100</b>（答對 ' + a.total + ' / ' + a.totalOutOf + ' 題） · ' + esc(fmtDate(a.createdAt, a.submittedAtLocal))
             + ' · ' + esc(a.roomCode === 'solo' ? '個人練習' : '教室 ' + a.roomCode)
-            + ' · 克漏字 ' + a.cloze + '/' + a.clozeOutOf + ' · 閱讀 ' + a.reading + '/' + a.readingOutOf;
+            + ' · 克漏字 ' + a.cloze + '/' + a.clozeOutOf + '（' + to100(a.cloze, a.clozeOutOf) + '%） · 閱讀 ' + a.reading + '/' + a.readingOutOf + '（' + to100(a.reading, a.readingOutOf) + '%）';
           b.addEventListener('click', function () { showHistoryDetail(a); });
           list.appendChild(b);
         });
@@ -756,10 +763,10 @@
     document.getElementById('history-wrong-filter-btn').textContent = '只看錯題：關';
     document.getElementById('history-detail-card').classList.remove('hidden');
     document.getElementById('history-detail-title').textContent =
-      '作答回顧 · ' + a.total + ' / ' + a.totalOutOf;
+      '作答回顧 · ' + to100(a.total, a.totalOutOf) + ' / 100（答對 ' + a.total + ' / ' + a.totalOutOf + ' 題）';
     document.getElementById('history-detail-meta').textContent =
       fmtDate(a.createdAt, a.submittedAtLocal) + ' · ' + (a.roomCode === 'solo' ? '個人練習' : '教室 ' + a.roomCode)
-      + ' · 克漏字 ' + a.cloze + '/' + a.clozeOutOf + ' · 閱讀 ' + a.reading + '/' + a.readingOutOf;
+      + ' · 克漏字 ' + a.cloze + '/' + a.clozeOutOf + '（' + to100(a.cloze, a.clozeOutOf) + '%） · 閱讀 ' + a.reading + '/' + a.readingOutOf + '（' + to100(a.reading, a.readingOutOf) + '%）';
     renderHistoryDetail();
     document.getElementById('history-detail-card').scrollIntoView({ behavior: 'smooth' });
   }
@@ -834,9 +841,8 @@
     // winning record.
     parts = dedupeParticipants(parts);
     ans = dedupeAnswers(ans, parts);
-    var header = ['姓名', '班級', '座號', 'Email', '總成績', '總分84', '克漏字', '克漏字滿分60', '閱讀', '閱讀滿分24', '完成時間', 'Q71作答', 'Q82作答']
-      // One column per answer item, in question order: Q1..Q68, Q69a/b/c, Q70, Q71, Q72..Q79, Q80a/b/c, Q81, Q82.
-      // Written Q71/Q82 are blank here (ungraded); their text is in the Q71作答 / Q82作答 columns above.
+    var header = ['姓名', '班級', '座號', 'Email', '總成績', '總分100', '答對題數', '答對滿分84', '克漏字', '克漏字滿分60', '克漏字百分比', '閱讀', '閱讀滿分24', '閱讀百分比', '完成時間']
+      // One column per answer item, in question order: Q1..Q68, Q69a/b/c, Q70, Q71..Q78, Q79a/b/c, Q80.
       .concat(data.questions.map(function (q) { return 'Q' + labelFor(q); }));
     var rows = [header];
     var sorted = parts.slice().sort(function (a, b) {
@@ -848,17 +854,12 @@
       var sc = participantScores(p, ans);
       var byQ = {};
       ans.filter(function (a) { return participantMatches(p, a.participantId); }).forEach(function (a) { byQ[a.questionId] = a; });
-      var written = function (qid) {
-        var a = byQ[qid];
-        return a && (a.answer || '').trim() ? (a.answer || '').trim() : '未作答';
-      };
       var finishedAt = p.finishedAt ? fmtDate(p.finishedAt, null) : '';
       var row = [p.name || '', p.classLabel || '', p.seat || '', p.email || '',
-        sc.total, 84, sc.cloze, 60, sc.reading, 24, finishedAt,
-        written('71'), written('82')];
+        to100(sc.total), 100, sc.total, 84, sc.cloze, 60, to100(sc.cloze, 60) + '%', sc.reading, 24, to100(sc.reading, 24) + '%', finishedAt];
       data.questions.forEach(function (q) {
         var a = byQ[q.id];
-        row.push(q.answer_type === 'written' ? '' : (a ? (a.correct ? 1 : 0) : 0));
+        row.push(a ? (a.correct ? 1 : 0) : 0);
       });
       rows.push(row);
     });
@@ -975,7 +976,7 @@
     var finished = parts.filter(function (p) { return p.finished; });
     document.getElementById('stat-finished').textContent = finished.length;
     document.getElementById('stat-avg').textContent = finished.length
-      ? (finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length).toFixed(1) + ' / 84'
+      ? avgTo100(finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length) + ' / 100'
       : '—';
     var lb = document.getElementById('leaderboard');
     if (!parts.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
@@ -985,7 +986,7 @@
       });
       lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th><th>重交</th></tr>'
         + sorted.map(function (p, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 86</td><td>' + (p.score || 0) + ' / 84</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td><td>' + (p.finished ? '<button type="button" class="reset-btn" data-reset-pid="' + esc(p.id) + '" data-reset-name="' + esc(p.name || '') + '">允許重交</button>' : '') + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 84</td><td>' + to100(p.score || 0) + ' / 100</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td><td>' + (p.finished ? '<button type="button" class="reset-btn" data-reset-pid="' + esc(p.id) + '" data-reset-name="' + esc(p.name || '') + '">允許重交</button>' : '') + '</td></tr>';
         }).join('') + '</table>';
       lb.querySelectorAll('[data-reset-pid]').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -1003,19 +1004,6 @@
           var ok = list.filter(function (a) { return a.correct; }).length;
           return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>' + list.length + '</td><td>' + Math.round(ok / list.length * 100) + '%（' + ok + '/' + list.length + '）</td></tr>';
         }).join('') + '</table>';
-    }
-    var wl = document.getElementById('written-list');
-    var written = dedupAns.filter(function (a) {
-      var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
-      return q && q.answer_type === 'written' && (a.answer || '').trim() !== '';
-    });
-    if (!written.length) { wl.innerHTML = '<p>尚無寫作題作答。</p>'; }
-    else {
-      wl.innerHTML = written.map(function (a) {
-        var p = parts.find(function (pp) { return participantMatches(pp, a.participantId); });
-        var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
-        return '<div class="card" style="margin-bottom:10px"><strong>Q' + esc(labelFor(q)) + ' · ' + esc(p ? p.name : a.participantId) + '</strong><p>' + esc(a.answer) + '</p><p>參考答案：' + esc(q.model_answer || '') + '</p></div>';
-      }).join('');
     }
   }
   // --- Teacher reset: allow one student to submit again --------------------
@@ -1121,7 +1109,7 @@
             + (liveNow ? ' · 進行中，點我回到教室' : '')
             + ' · ' + esc(fmtDate(r.createdAt, null))
             + '<br>已加入 ' + r._joined + ' 人 · 已交卷 ' + r._finished + ' 人 · 平均分 '
-            + (r._avg == null ? '—' : r._avg.toFixed(1) + ' / 84');
+            + (r._avg == null ? '—' : avgTo100(r._avg) + ' / 100');
           b.addEventListener('click', function () { openTeacherHistoryRoom(r.code || r.id); });
           list.appendChild(b);
         });
@@ -1152,7 +1140,6 @@
     document.getElementById('th-detail-title').textContent = '教室 ' + code + ' 的成績';
     document.getElementById('th-detail-leaderboard').innerHTML = '<p>載入中…</p>';
     document.getElementById('th-detail-accuracy').innerHTML = '<p>載入中…</p>';
-    document.getElementById('th-detail-written').innerHTML = '<p>載入中…</p>';
     var roomDoc = db.collection('rooms').doc(code).get();
     var partsP = db.collection('rooms').doc(code).collection('participants').get();
     var ansP = db.collection('rooms').doc(code).collection('answers').get();
@@ -1178,7 +1165,7 @@
     var finished = parts.filter(function (p) { return p.finished; });
     document.getElementById('th-stat-finished').textContent = finished.length;
     document.getElementById('th-stat-avg').textContent = finished.length
-      ? (finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length).toFixed(1) + ' / 84'
+      ? avgTo100(finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length) + ' / 100'
       : '—';
     var lb = document.getElementById('th-detail-leaderboard');
     if (!parts.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
@@ -1188,7 +1175,7 @@
       });
       lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th></tr>'
         + sorted.map(function (p, i) {
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 86</td><td>' + (p.score || 0) + ' / 84</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(p.name || '') + '</td><td>' + esc(p.classLabel || '') + '</td><td>' + esc(p.seat || '') + '</td><td>' + (p.answeredCount || 0) + ' / 84</td><td>' + to100(p.score || 0) + ' / 100</td><td>' + (p.finished ? '已交卷' : '作答中') + '</td></tr>';
         }).join('') + '</table>';
     }
     var acc = document.getElementById('th-detail-accuracy');
@@ -1201,19 +1188,6 @@
           var ok = list.filter(function (a) { return a.correct; }).length;
           return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>' + list.length + '</td><td>' + Math.round(ok / list.length * 100) + '%（' + ok + '/' + list.length + '）</td></tr>';
         }).join('') + '</table>';
-    }
-    var wl = document.getElementById('th-detail-written');
-    var written = dedupAns.filter(function (a) {
-      var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
-      return q && q.answer_type === 'written' && (a.answer || '').trim() !== '';
-    });
-    if (!written.length) { wl.innerHTML = '<p>尚無寫作題作答。</p>'; }
-    else {
-      wl.innerHTML = written.map(function (a) {
-        var p = parts.find(function (pp) { return participantMatches(pp, a.participantId); });
-        var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
-        return '<div class="card" style="margin-bottom:10px"><strong>Q' + esc(labelFor(q)) + ' · ' + esc(p ? p.name : a.participantId) + '</strong><p>' + esc(a.answer) + '</p><p>參考答案：' + esc(q.model_answer || '') + '</p></div>';
-      }).join('');
     }
   }
 
@@ -1311,7 +1285,7 @@
         showFeedback();
         lockAnswers();
         document.getElementById('submitted-banner').classList.remove('hidden');
-        document.getElementById('submitted-banner-text').textContent = '你的分數是 ' + gradedScore() + ' / ' + gradedTotal() + '，作答內容在下方，僅供查看。';
+        document.getElementById('submitted-banner-text').textContent = '你的分數是 ' + to100(gradedScore(), gradedTotal()) + ' / 100（答對 ' + gradedScore() + ' / ' + gradedTotal() + ' 題），作答內容在下方，僅供查看。';
         updateStudentView();
       });
   }
@@ -1601,11 +1575,11 @@
     var reading = graded.filter(function (q) { return q.number >= 61; });
     var readingCorrect = reading.filter(function (q) { return isCorrect(q); }).length;
     var pct = graded.length ? Math.round(correct / graded.length * 100) : 0;
-    document.getElementById('score-line').textContent = correct + ' / ' + graded.length + '（' + pct + '%）';
+    document.getElementById('score-line').textContent = to100(correct, graded.length) + ' / 100（答對 ' + correct + ' / ' + graded.length + ' 題，' + pct + '%）';
     document.getElementById('score-detail').textContent =
-      '自動計分題共 ' + graded.length + ' 題，答對 ' + correct + ' 題。寫作題 Q71、Q82 共 2 題不計分，請對照參考答案或請老師批改。';
+      '全部 ' + graded.length + ' 題自動計分，總分 100 分。';
     document.getElementById('score-breakdown').textContent =
-      '克漏字 Q1–60：' + clozeCorrect + ' / ' + cloze.length + '　·　閱讀測驗自動計分題 Q61–82：' + readingCorrect + ' / ' + reading.length;
+      '克漏字 Q1–60：' + clozeCorrect + ' / ' + cloze.length + '（' + to100(clozeCorrect, cloze.length) + '%）　·　閱讀測驗 Q61–80：' + readingCorrect + ' / ' + reading.length + '（' + to100(readingCorrect, reading.length) + '%）';
     document.getElementById('results').classList.add('show');
   }
 

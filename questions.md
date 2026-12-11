@@ -1,8 +1,9 @@
 # Lesson 8 Ban-Doh — Digital Quiz
 
-Integrated Cloze Tests (Questions 1-60) and Reading Comprehension (Questions 61-82).
+Integrated Cloze Tests (Questions 1-60) and Reading Comprehension (Questions 61-80).
 Read each passage. For each blank, choose the best answer from (A), (B), (C), or (D).
-Questions 71 and 82 are written answers for teacher review and are not auto-graded.
+All 84 answer items are auto-graded (76 multiple-choice + 8 fill-in); the total score is out of 100.
+Source: L8_Cloze_Tests_Student.pdf (this PDF edition replaced the earlier Word edition, which had 82 question numbers including written questions 71 and 82).
 
 ## Passage 1: My First Ban-Doh
 
@@ -504,7 +505,7 @@ Kevin hopes the app will change how people think about leftovers. "Food is not t
 
 ## Passage 7: Taiwan Can Help
 
-*Reading Comprehension (GSAT & TOEFL style) — Questions 61-71*
+*Reading Comprehension (GSAT & TOEFL style) — Questions 61-70*
 
 Paragraph 1: In early 2020, as COVID-19 spread around the world, hospitals in many countries ran short of face masks. [A] Taiwan, which had quickly added dozens of new production lines, was soon producing more than ten million masks a day. [B] On April 1, 2020, the government announced that it would donate ten million masks to the United States, European countries, and its diplomatic allies. [C] The donations came with a simple slogan: "Taiwan Can Help." [D]
 
@@ -588,13 +589,9 @@ _(Write your answer.)_
 
 _(Write your answer.)_
 
-**71.** According to paragraph 5, why do many Taiwanese see international visibility as more than a matter of pride? Answer in English (no more than 25 words).
-
-_(Write your answer.)_
-
 ## Passage 8: The Chipmaker the World Depends On
 
-*Reading Comprehension (GSAT & TOEFL style) — Questions 72-82*
+*Reading Comprehension (GSAT & TOEFL style) — Questions 71-80*
 
 Paragraph 1: Look inside almost any smartphone, laptop, or AI server, and there is a good chance you will find a chip made in Taiwan. Most of these chips come from one company: Taiwan Semiconductor Manufacturing Company, better known as TSMC. Although few people outside the tech world knew its name twenty years ago, TSMC is now one of the most valuable companies on Earth.
 
@@ -606,79 +603,75 @@ Paragraph 4: However, this success brings both pride and worry. [A] Because so m
 
 Paragraph 5: These overseas projects have not been easy. Building costs are higher, and finding skilled workers has been a challenge. Still, the company's most advanced research remains in Taiwan. For many Taiwanese, TSMC has become more than a business; it is a symbol of how a small island can play a giant role in the modern world.
 
-**72.** What is the passage mainly about?
+**71.** What is the passage mainly about?
 
 - (A) How Morris Chang became one of the richest people in Asia
 - (B) Why smartphones and laptops now cost more than before
 - (C) TSMC's rise, its global importance, and the risks it faces
 - (D) How Apple and Nvidia design their most advanced chips
 
-**73.** What was Morris Chang's key idea when he founded TSMC?
+**72.** What was Morris Chang's key idea when he founded TSMC?
 
 - (A) TSMC would make chips that other companies designed.
 - (B) TSMC would design and sell its own brand of phones.
 - (C) TSMC would build its first factories outside of Taiwan.
 - (D) TSMC would compete directly with Apple and Nvidia.
 
-**74.** Which of the following is NOT mentioned as a place where TSMC has a factory?
+**73.** Which of the following is NOT mentioned as a place where TSMC has a factory?
 
 - (A) Kaohsiung
 - (B) Arizona
 - (C) Kumamoto
 - (D) South Korea
 
-**75.** What can be inferred about the 'foundry' model?
+**74.** What can be inferred about the 'foundry' model?
 
 - (A) It made chips cheaper for every consumer in the world.
 - (B) It made it easier for design companies to enter the chip business.
 - (C) It forced TSMC to stop working with American companies.
 - (D) It was first invented by Apple, Nvidia, and AMD.
 
-**76.** The word 'concentrated' in paragraph 4 is closest in meaning to
+**75.** The word 'concentrated' in paragraph 4 is closest in meaning to
 
 - (A) gathered
 - (B) dissolved
 - (C) protected
 - (D) reduced
 
-**77.** Why does the author mention 'an earthquake, a drought, or a political crisis' in paragraph 4?
+**76.** Why does the author mention 'an earthquake, a drought, or a political crisis' in paragraph 4?
 
 - (A) To show that Taiwan suffers more disasters than other places
 - (B) To explain why TSMC moved its research center abroad
 - (C) To give examples of events that could disrupt chip supply
 - (D) To compare the costs of different kinds of disasters
 
-**78.** How does the author present the idea of a 'silicon shield'?
+**77.** How does the author present the idea of a 'silicon shield'?
 
 - (A) As a proven fact that all experts accept
 - (B) As a rumor that has no supporters at all
 - (C) As TSMC's official plan for its future
 - (D) As a view that some people hold and others question
 
-**79.** Look at the four letters [A]-[D] in paragraph 4. Where would the following sentence best fit? 'In other words, the world has put too many of its eggs in one basket.'
+**78.** Look at the four letters [A]-[D] in paragraph 4. Where would the following sentence best fit? 'In other words, the world has put too many of its eggs in one basket.'
 
 - (A) [A]
 - (B) [B]
 - (C) [C]
 - (D) [D]
 
-**80a.** Complete the table. 1987 — Hsinchu — (a) _____ founded TSMC.
+**79a.** Complete the table. 1987 — Hsinchu — (a) _____ founded TSMC.
 
 _(Write your answer.)_
 
-**80b.** Complete the table. End of 2024 — (b) _____, Japan — A TSMC factory began mass production.
+**79b.** Complete the table. End of 2024 — (b) _____, Japan — A TSMC factory began mass production.
 
 _(Write your answer.)_
 
-**80c.** Complete the table. Today — Global market — TSMC controls about (c) _____ of contract chipmaking.
+**79c.** Complete the table. Today — Global market — TSMC controls about (c) _____ of contract chipmaking.
 
 _(Write your answer.)_
 
-**81.** Find the TWO-WORD term in paragraph 4 that describes the idea that Taiwan's chip industry helps protect the island.
-
-_(Write your answer.)_
-
-**82.** According to paragraph 5, what TWO difficulties has TSMC faced in building factories overseas? Answer in English.
+**80.** Find the TWO-WORD term in paragraph 4 that describes the idea that Taiwan's chip industry helps protect the island.
 
 _(Write your answer.)_
 
@@ -700,7 +693,7 @@ The source worksheet had no answer key. These answers were worked out from the p
 
 **6.** D — looking. 'delicious-looking' is a compound adjective: delicious + looking.
 
-**7.** A — others. 'Some ... while others ...' contrasts two groups of guests.
+**7.** A — others. 'Some .. while others ...' contrasts two groups of guests.
 
 **8.** C — originated. Ban-doh began / originated in farming villages.
 
@@ -718,7 +711,7 @@ The source worksheet had no answer key. These answers were worked out from the p
 
 **15.** B — waiting. A crowd of people waiting for the truck — present participle modifying 'people'.
 
-**16.** D — others. 'Some ... while others ...' — others is the pronoun for the second group.
+**16.** D — others. 'Some .. while others ...' — others is the pronoun for the second group.
 
 **17.** B — elderly. A neighbour who had lived there sixty years is elderly.
 
@@ -810,11 +803,11 @@ The source worksheet had no answer key. These answers were worked out from the p
 
 **61.** B — How Taiwan has helped other countries and sought a larger global role. The passage covers mask donations, the Turkey rescue, and Taiwan seeking a place at the WHA — helping others and seeking a larger global role.
 
-**62.** D — It had greatly increased its own production of masks.. Paragraph 1: Taiwan had quickly added dozens of new production lines and was producing more than ten million masks a day.
+**62.** D — It had greatly increased its own production of masks. Paragraph 1: Taiwan had quickly added dozens of new production lines and was producing more than ten million masks a day.
 
 **63.** D — Building new hospitals in its diplomatic allies. Rescue teams, citizen mask donations and mask donations to frontline workers are all mentioned; building hospitals is not.
 
-**64.** A — It saw its mission partly as a way of returning an old favor.. The team said, 'We are here as a thank you for 1999' — Turkey had sent rescuers to Taiwan after the 921 Earthquake.
+**64.** A — It saw its mission partly as a way of returning an old favor. The team said, 'We are here as a thank you for 1999' — Turkey had sent rescuers to Taiwan after the 921 Earthquake.
 
 **65.** C — To explain why the Taiwanese team felt a bond with Turkey. The 921 Earthquake explains the bond: Turkey helped Taiwan in 1999, so Taiwan wanted to return the favour in 2023.
 
@@ -824,7 +817,7 @@ The source worksheet had no answer key. These answers were worked out from the p
 
 **68.** C — [C]. The sentence gives a detail about the ten million donated masks, so it fits after the donation announcement at [B], i.e. at position [C], before the slogan sentence.
 
-**69a.** ten — ten. Paragraph 1: the government announced it would donate ten million masks.
+**69a.** ten (also accepted: 10) — ten. Paragraph 1: the government announced it would donate ten million masks.
 
 **69b.** 2023 — 2023. Paragraph 3: the earthquake in Turkey was in February 2023.
 
@@ -832,30 +825,26 @@ The source worksheet had no answer key. These answers were worked out from the p
 
 **70.** a seat at the table — a seat at the table. Paragraph 4: 'does not always bring it a seat at the table' — a (1) seat (2) at (3) the (4) table (5).
 
-**71.** Written answer — model answer: It is a chance to show the world what Taiwan can offer as a good neighbor in the global community. (20 words)
+**71.** C — TSMC's rise, its global importance, and the risks it faces. The passage covers TSMC's founding and rise, its global importance, and the risks of concentrated supply.
 
-**72.** C — TSMC's rise, its global importance, and the risks it faces. The passage covers TSMC's founding and rise, its global importance, and the risks of concentrated supply.
+**72.** A — TSMC would make chips that other companies designed. The foundry model: TSMC would manufacture chips designed by other companies and never compete with its customers.
 
-**73.** A — TSMC would make chips that other companies designed.. The foundry model: TSMC would manufacture chips designed by other companies and never compete with its customers.
+**73.** D — South Korea. Kaohsiung, Arizona and Kumamoto are all named; South Korea is not.
 
-**74.** D — South Korea. Kaohsiung, Arizona and Kumamoto are all named; South Korea is not.
+**74.** B — It made it easier for design companies to enter the chip business. Design companies could grow without building their own (very expensive) factories, so entering the chip business became easier.
 
-**75.** B — It made it easier for design companies to enter the chip business.. Design companies could grow without building their own (very expensive) factories, so entering the chip business became easier.
+**75.** A — gathered. Supply concentrated in one place = gathered together in one place.
 
-**76.** A — gathered. Supply concentrated in one place = gathered together in one place.
+**76.** C — To give examples of events that could disrupt chip supply. They are examples of disasters that could cause global chip shortages.
 
-**77.** C — To give examples of events that could disrupt chip supply. They are examples of disasters that could cause global chip shortages.
+**77.** D — As a view that some people hold and others question. Paragraph 4: 'Some people believe ...; others doubt that chips alone can guarantee its security.'
 
-**78.** D — As a view that some people hold and others question. Paragraph 4: 'Some people believe ...; others doubt that chips alone can guarantee its security.'
+**78.** B — [B]. The sentence restates the idea that supply is concentrated in one place, so it fits right after that first sentence, at [B].
 
-**79.** B — [B]. The sentence restates the idea that supply is concentrated in one place, so it fits right after that first sentence, at [B].
+**79a.** Morris Chang (also accepted: Chang) — Morris Chang. Paragraph 2: 'When Morris Chang founded the company in Hsinchu in 1987 ...'
 
-**80a.** Morris Chang — Morris Chang. Paragraph 2: 'When Morris Chang founded the company in Hsinchu in 1987 ...'
+**79b.** Kumamoto — Kumamoto. Paragraph 4: a factory in Kumamoto, Japan, began mass production at the end of 2024.
 
-**80b.** Kumamoto — Kumamoto. Paragraph 4: a factory in Kumamoto, Japan, began mass production at the end of 2024.
+**79c.** three-quarters (also accepted: three quarters, 75%, about three-quarters) — three-quarters. Paragraph 3: TSMC controls about three-quarters of the global contract chipmaking market.
 
-**80c.** three-quarters — three-quarters. Paragraph 3: TSMC controls about three-quarters of the global contract chipmaking market.
-
-**81.** silicon shield — silicon shield. Paragraph 4: Taiwan's chip industry is a 'silicon shield' that gives the world a reason to keep the island safe.
-
-**82.** Written answer — model answer: Building costs are higher, and finding skilled workers has been a challenge.
+**80.** silicon shield — silicon shield. Paragraph 4: Taiwan's chip industry is a 'silicon shield' that gives the world a reason to keep the island safe.

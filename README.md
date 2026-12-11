@@ -2,12 +2,14 @@
 
 The quiz content from the Lesson 8 Ban-Doh live classroom quiz (the Digital Quiz app in Muse).
 
-Source: `L8_Cloze_Tests_Student__2___1.docx` — Integrated Cloze Tests and Reading Comprehension.
-There are 82 question numbers in total:
+Source: `L8_Cloze_Tests_Student.pdf` — Integrated Cloze Tests and Reading Comprehension.
+There are 80 question numbers (84 answer items) in total:
 
 - **Questions 1–60 — Integrated Cloze Tests** in 6 passages: *My First Ban-Doh* (1–10), *Für Elise and the Garbage Truck* (11–20), *Darts, Shrimp, and Night-Market Fun* (21–30), *When the Ground Shook* (31–40), *Lights, Lanterns, and Rockets* (41–50), *Food Is Not Trash* (51–60). The original worksheet scored these out of 60.
-- **Questions 61–71 — Reading Comprehension: *Taiwan Can Help*** (GSAT & TOEFL style): multiple choice (61–68), mixed fill-in questions (69–70), and one written question (71).
-- **Questions 72–82 — Reading Comprehension: *The Chipmaker the World Depends On*** (GSAT & TOEFL style): multiple choice (72–79), mixed fill-in questions (80–81), and one written question (82).
+- **Questions 61–70 — Reading Comprehension: *Taiwan Can Help*** (GSAT & TOEFL style): multiple choice (61–68), mixed fill-in questions (69–70).
+- **Questions 71–80 — Reading Comprehension: *The Chipmaker the World Depends On*** (GSAT & TOEFL style): multiple choice (71–78), mixed fill-in questions (79–80).
+
+All 84 answer items are auto-graded (76 multiple-choice + 8 fill-in); there are no written questions in this PDF edition. The total score is scaled to **100** — e.g. 42 correct out of 84 shows as 50 / 100. Per-section counts stay as raw numbers (cloze /60, reading /24) with their percentages shown alongside. (This PDF edition replaced the earlier Word edition, which had 82 question numbers including written questions 71 and 82.)
 
 The source worksheet had no answer key. The correct answers and short explanations in `quiz.json` and `questions.md` were worked out from the passages.
 
@@ -16,7 +18,7 @@ The source worksheet had no answer key. The correct answers and short explanatio
 `index.html` 是可以直接放在 GitHub Pages 上的靜態測驗網站，會讀取同目錄的 `quiz.json`：
 
 - **自己練習**：個人作答、交卷後立即計分與顯示詳解，不需要連線。
-- **我是老師**：建立教室，產生 6 位數代碼，開始／暫停／重新開放／結束測驗，並在同一頁看到即時儀表板（已加入、已交卷、平均分、排行榜、每題答對率、寫作題作答）。
+- **我是老師**：建立教室，產生 6 位數代碼，開始／暫停／重新開放／結束測驗，並在同一頁看到即時儀表板（已加入、已交卷、平均分、排行榜、每題答對率）。
 - **我是學生**：輸入 6 位數教室代碼＋姓名加入，先在大廳等老師開始，開始後逐篇作答；選擇題與填空題作答會即時同步，交卷後顯示分數與詳解。
 
 ### 手機使用（文章可收起＋計時／進度列）
@@ -33,20 +35,20 @@ The source worksheet had no answer key. The correct answers and short explanatio
 
 ### 學生歷史成績與錯題回顧
 
-- 每次交卷（個人練習或教室測驗），只要有登入，就會把一筆作答紀錄存到 Firestore：`users/{uid}/attempts/{attemptId}`，欄位有 `uid`、`name`、`email`、`roomCode`（個人練習為 `solo`）、`createdAt`、`total`／`totalOutOf`（／84）、`cloze`／`clozeOutOf`（／60）、`reading`／`readingOutOf`（／24），以及完整的 `answers` 對照表（每題：學生答案、對錯、正確答案、詳解）。
-- 登入後點「我的歷史成績」，會列出過去的作答（最新在前：日期、教室／個人練習、總成績），點一下可以回看整份作答；「只看錯題」開關只顯示錯的題目，附正確答案和詳解。寫作題 Q71、Q82 會顯示你的作答和參考答案。
+- 每次交卷（個人練習或教室測驗），只要有登入，就會把一筆作答紀錄存到 Firestore：`users/{uid}/attempts/{attemptId}`，欄位有 `uid`、`name`、`email`、`roomCode`（個人練習為 `solo`）、`createdAt`、`total`／`totalOutOf`（答對題數／84）、`cloze`／`clozeOutOf`（／60）、`reading`／`readingOutOf`（／24），以及完整的 `answers` 對照表（每題：學生答案、對錯、正確答案、詳解）。存的是原始答對題數，畫面上顯示的總成績會換算成滿分 100 分（例如答對 42／84 題顯示 50／100）。
+- 登入後點「我的歷史成績」，會列出過去的作答（最新在前：日期、教室／個人練習、總成績滿分 100 分，旁邊也會顯示原始答對題數），點一下可以回看整份作答；「只看錯題」開關只顯示錯的題目，附正確答案和詳解。
 
 ### 老師匯出成績 CSV
 
 - 老師儀表板上有「匯出成績 CSV」按鈕（只有老師帳號能用），會直接下載目前教室的成績，資料就是儀表板已載入的學生與作答，不需要再登入一次。
-- 欄位順序：姓名、班級、座號、Email、總成績、總分84、克漏字、克漏字滿分60、閱讀、閱讀滿分24、完成時間、Q71作答、Q82作答，再接著每題一欄（Q1…Q68、Q69a／Q69b／Q69c、Q70、Q71、Q72…Q79、Q80a／Q80b／Q80c、Q81、Q82）：自動計分題 1＝答對、0＝答錯或未作答，寫作題 Q71／Q82 那欄留空（文字寫在 Q71作答／Q82作答欄）。
+- 欄位順序：姓名、班級、座號、Email、總成績、總分100、答對題數、答對滿分84、克漏字、克漏字滿分60、克漏字百分比、閱讀、閱讀滿分24、閱讀百分比、完成時間，再接著每題一欄（Q1…Q68、Q69a／Q69b／Q69c、Q70、Q71…Q78、Q79a／Q79b／Q79c、Q80）：1＝答對、0＝答錯或未作答。總成績是換算成滿分 100 分的分數（答對題數 × 100 ÷ 84，四捨五入），原始答對題數另外有一欄，方便老師對照。
 - CSV 用 UTF-8 加 BOM，Excel 開啟中文不會亂碼；欄位有逗號、引號或換行時會正確加上引號。檔名例如 `Lesson8-BanDoh-成績-123456-2026-12-11.csv`。
 - 學生依班級、座號、姓名排序。
 
 ### 老師歷史成績
 
 - 老師用老師帳號登入後，首頁會出現「老師歷史成績」按鈕，列出開過的所有教室（最新在前）：教室代碼、建立時間、狀態（大廳等候中／進行中／已暫停／已結束）、已加入人數、已交卷人數、平均分。
-- 點一下教室可以回看該次測驗的排行榜、每題答對率、寫作題作答，也可以再匯出 CSV；已結束的教室也可以回看。
+- 點一下教室可以回看該次測驗的排行榜、每題答對率，也可以再匯出 CSV；已結束的教室也可以回看。
 - 教室是依照建立時記錄的老師帳號（`teacherUid`／`teacherEmail`）找出來的。Google 登入功能上線之後開的教室都有記錄；更早開的教室沒有記錄老師帳號，會改列出全部教室（老師只有一個帳號，正常來說都是你開的），頁面會顯示提醒。
 
 ### 一人只能繳交一次（教室測驗）
@@ -72,8 +74,8 @@ The source worksheet had no answer key. The correct answers and short explanatio
 ### Firestore 資料結構
 
 - `rooms/{6 位數代碼}`：教室文件，欄位有 `code`、`title`、`status`（`lobby`／`live`／`paused`／`ended`）、`teacherName`、`teacherEmail`、`teacherUid`、`createdAt`。
-- `rooms/{代碼}/participants/{uid}`：學生，文件編號就是該學生的 Google 帳號編號（`uid`），所以一人一列，不會重複；欄位有 `name`、`classLabel`、`seat`、`uid`（Google 帳號，用來認「一人只能繳交一次」）、`email`、`joinedAt`、`answeredCount`、`score`、`finished`、`finishedAt`。
-- `rooms/{代碼}/answers/{participantId}_{questionId}`：每一題作答，欄位有 `participantId`、`questionId`、`number`、`part`、`answer`、`correct`、`score`、`updatedAt`。寫作題（Q71、Q82）`correct`／`score` 為空，等老師批改。
+- `rooms/{代碼}/participants/{uid}`：學生，文件編號就是該學生的 Google 帳號編號（`uid`），所以一人一列，不會重複；欄位有 `name`、`classLabel`、`seat`、`uid`（Google 帳號，用來認「一人只能繳交一次」）、`email`、`joinedAt`、`answeredCount`、`score`、`finished`、`finishedAt`。`score` 存的是原始答對題數（滿分 84 題），畫面上顯示時會換算成滿分 100 分。
+- `rooms/{代碼}/answers/{participantId}_{questionId}`：每一題作答，欄位有 `participantId`、`questionId`、`number`、`part`、`answer`、`correct`、`score`、`updatedAt`。
 - `users/{uid}/attempts/{attemptId}`：學生歷史成績（見上），只有該學生本人可讀寫。
 
 ### Firestore 安全性規則（歷史成績需要新增）
@@ -100,16 +102,14 @@ This repository holds the quiz *content* as text. The live quiz itself runs in t
 2. Students open the same Digital Quiz page, tap **“I’m a student”**, enter the 6-digit code and their name (class and seat number are optional), and wait in the lobby.
 3. The teacher starts the quiz. Students answer passage by passage.
 4. Multiple-choice and fill-in answers are graded instantly, with the correct answer and a short explanation shown.
-5. The teacher dashboard updates live with who has joined and finished, the average score, a leaderboard, per-student answer grids, written responses, and accuracy per question. The teacher can pause, end, reopen, reset, or delete the room.
-
-Questions 71 and 82 are written answers for teacher review. They are **not auto-graded** — students' responses are collected for the teacher to read and mark, and a model answer is given in `quiz.json` and in the answer key in `questions.md` as a guide.
+5. The teacher dashboard updates live with who has joined and finished, the average score, a leaderboard, per-student answer grids, and accuracy per question. The teacher can pause, end, reopen, reset, or delete the room.
 
 ## Files
 
 - `index.html` — GitHub Pages 靜態測驗網站：個人練習＋Firebase 教室同步（老師建立教室、學生輸入代碼加入、即時儀表板）＋Google 登入、學生歷史成績／錯題回顧、老師匯出成績 CSV、老師歷史成績（回看過去教室）、一人只能繳交一次（教室測驗）＋老師「允許重交」。使用 Firebase JS SDK（compat 版，固定版本 10.12.2：app、firestore、auth）。
 - `.nojekyll` — 讓 GitHub Pages 正確提供 `quiz.json` 等檔案。
 - `README.md` — this file: what the quiz is and how the live room works.
-- `quiz.json` — machine-readable data for all 82 questions: passage title and full passage text, question number, prompt / blank context, options A–D where applicable, correct answer, answer type (`multiple-choice`, `fill-in`, or `written`), and a short explanation for multiple-choice and fill-in answers. Fill-in questions 69, 70, 80, and 81 are split so each blank is a separate item, so there are 86 answer items for the 82 question numbers. Written questions 71 and 82 include a model answer.
+- `quiz.json` — machine-readable data for all 80 questions: passage title and full passage text, question number, prompt / blank context, options A–D where applicable, correct answer, answer type (`multiple-choice` or `fill-in`), and a short explanation for multiple-choice and fill-in answers. Fill-in questions 69 and 79 are split so each blank is a separate item, so there are 84 answer items for the 80 question numbers. All 84 items are auto-graded; the total score is scaled to 100 (correct × 100 ÷ 84, rounded).
 - `questions.md` — the same quiz in human-readable Markdown: full passages, questions and options, with an answer key and explanations at the end.
 
 ## Notes

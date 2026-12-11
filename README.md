@@ -53,9 +53,17 @@ The source worksheet had no answer key. The correct answers and short explanatio
 
 - 教室測驗每位學生（以 Google 帳號認）每個教室只能繳交一次：交卷前會再檢查一次伺服器上的紀錄，確認還沒交過才存檔；交卷後答案會鎖住（不能再改、交卷按鈕停用、「重新作答」也按不動），重新加入同一間教室會看到「你已經繳交過這次測驗，不能重複繳交」和自己的分數，而不是一張新的考卷。
 - 連點交卷兩下也不會重複繳交（第一次點擊後會先鎖住，忽略短時間內的第二次點擊）。
+- **學生不會在老師儀表板出現兩次**：學生在教室裡的紀錄文件編號就是他的 Google 帳號編號（`participants/{uid}`），所以不管連點加入、開兩個分頁、重新加入，寫入的都是同一份文件，不可能產生第二列。加入按鈕在加入進行中也會先停用，忽略第二次點擊。萬一舊資料裡已經有重複的紀錄（修復之前產生的），儀表板、老師歷史成績和 CSV 匯出都會自動合併成一人一列：已交卷的那筆優先，否則取作答最多、分數最高的那筆，已加入人數、已交卷人數和平均分都是用合併後的人數算的，所以數字和看到的列數一定對得上。
 - 個人練習不受限制，可以重複練習，每次交卷都會再存一筆歷史成績。
 - 老師在儀表板的排行榜上，已交卷的學生旁邊有「允許重交」按鈕：按下去會清除該學生在這間教室的作答和已交卷狀態，讓他可以再交一次（例如交錯了）。學生要重新整理或重新加入教室才會看到解鎖後的考卷。注意：學生自己歷史成績裡已經存下的那次作答不會被刪掉，重交後會再多存一筆。
 - ⚠️ 提醒：目前 Firestore 的 `rooms`／`participants`／`answers` 規則是課堂用的開放讀寫，所以「只能交一次」是寫在網頁程式裡的檢查，熟悉 Firestore 的人直接寫資料庫還是繞得過去；要真正從伺服器端擋下來，需要收緊安全性規則（課後處理）。
+
+### 老師回到教室（按「回到首頁」不會弄丟教室）
+
+- 老師建立教室或從歷史成績回到進行中的教室時，瀏覽器會記住這間教室的代碼（存在本機 `localStorage`，只有老師自己的瀏覽器看得到）。
+- 老師儀表板上的按鈕現在寫「回到首頁（教室繼續進行）」：按下去只是回到首頁，教室還在進行，學生可以繼續作答；回到首頁後會出現「回到目前教室（代碼 XXXXXX）」的卡片，點一下就回到即時儀表板，狀態和人數都是最新的。
+- 教室結束時才會忘記這間教室（回到首頁後不會再出現「回到目前教室」）。
+- 「老師歷史成績」裡進行中的教室會排在最前面，標示「進行中，點我回到教室」，點下去是回到即時儀表板（會重新連線），不是看舊的快照；已結束的教室點下去才是看過去的成績和匯出 CSV。
 
 ### Firebase 設定（教室模式需要）
 
@@ -64,7 +72,7 @@ The source worksheet had no answer key. The correct answers and short explanatio
 ### Firestore 資料結構
 
 - `rooms/{6 位數代碼}`：教室文件，欄位有 `code`、`title`、`status`（`lobby`／`live`／`paused`／`ended`）、`teacherName`、`teacherEmail`、`teacherUid`、`createdAt`。
-- `rooms/{代碼}/participants/{participantId}`：學生，欄位有 `name`、`classLabel`、`seat`、`uid`（Google 帳號，用來認「一人只能繳交一次」）、`email`、`joinedAt`、`answeredCount`、`score`、`finished`、`finishedAt`。
+- `rooms/{代碼}/participants/{uid}`：學生，文件編號就是該學生的 Google 帳號編號（`uid`），所以一人一列，不會重複；欄位有 `name`、`classLabel`、`seat`、`uid`（Google 帳號，用來認「一人只能繳交一次」）、`email`、`joinedAt`、`answeredCount`、`score`、`finished`、`finishedAt`。
 - `rooms/{代碼}/answers/{participantId}_{questionId}`：每一題作答，欄位有 `participantId`、`questionId`、`number`、`part`、`answer`、`correct`、`score`、`updatedAt`。寫作題（Q71、Q82）`correct`／`score` 為空，等老師批改。
 - `users/{uid}/attempts/{attemptId}`：學生歷史成績（見上），只有該學生本人可讀寫。
 

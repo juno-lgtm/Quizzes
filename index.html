@@ -139,6 +139,12 @@
       <p id="auth-status">尚未登入。</p>
       <p id="auth-error" class="error hidden"></p>
     </div>
+    <div class="card hidden" id="teacher-resume-card">
+      <h2 style="margin-top:0">目前進行中的教室</h2>
+      <p id="teacher-resume-text"></p>
+      <p><button class="btn" id="teacher-resume-btn" type="button">回到目前教室</button></p>
+      <p class="note">這個教室還在進行中，學生可以繼續作答；回到首頁不會結束教室。</p>
+    </div>
     <div class="card">
       <h2 style="margin-top:0">開始測驗</h2>
       <p>共 82 題，分為 8 篇文章：克漏字測驗 Q1–60（6 篇），閱讀測驗 Q61–71〈Taiwan Can Help〉、Q72–82〈The Chipmaker the World Depends On〉。</p>
@@ -185,7 +191,7 @@
         <button class="btn btn-secondary" id="room-resume-btn" type="button">重新開放</button>
         <button class="btn btn-danger" id="room-end-btn" type="button">結束測驗</button>
       </p>
-      <p><button class="btn btn-secondary" id="teacher-back-btn" type="button">回到首頁</button></p>
+      <p><button class="btn btn-secondary" id="teacher-back-btn" type="button">回到首頁（教室繼續進行）</button></p>
       <p id="teacher-error" class="error hidden"></p>
     </div>
     <div class="card">
@@ -356,6 +362,8 @@
   var submitting = false; // true while a submit is in flight (blocks double-click / rapid double-submit)
   var alreadySubmitted = false; // student already submitted this room (one submission per quiz)
   var thRoomCode = ''; // room code currently shown in the teacher history detail view
+  var joiningRoom = false; // join in-flight guard: ignore a second join click while one is in progress
+  var TEACHER_ROOM_KEY = 'l8-teacher-room'; // localStorage: the teacher's current (not ended) room
   var thParticipants = [];
   var thAnswers = [];
 
@@ -429,7 +437,7 @@
       loginBtn.classList.add('hidden');
       logoutBtn.classList.remove('hidden');
       historyBtn.classList.remove('hidden');
-      if (isTeacher(currentUser)) teacherHistoryBtn.classList.remove('hidden');
+      if (isTeacher(currentUser)) { teacherHistoryBtn.classList.remove('hidden'); refreshTeacherResumeCard(); }
       else teacherHistoryBtn.classList.add('hidden');
       var nameInput = document.getElementById('student-name');
       if (nameInput && !nameInput.value && currentUser.displayName) nameInput.value = currentUser.displayName;
@@ -482,7 +490,13 @@
   }
   function roomRef(code) { return db.collection('rooms').doc(code); }
   function genCode() { return String(Math.floor(100000 + Math.random() * 900000)); }
-  function genParticipantId() { return 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  // Participant doc id is the student's Google uid (deterministic per
+  // student per room). A second join is an idempotent set() on the same doc,
+  // so it can never create a second participant row for the same student.
+  // (Previously a random 'p-...' id was generated, and two rapid joins could
+  // both miss each other in the uid query and create two docs: one later
+  // finished, the other stuck as 作答中 — the duplicate rows Jade saw.)
+  function participantDocId() { return currentUser ? currentUser.uid : ''; }
   function gradedScore() {
     return data.questions.filter(function (q) { return q.answer_type !== 'written' && isCorrect(q); }).length;
   }
@@ -515,6 +529,134 @@
     }).catch(function (e) {
       setFbError('同步作答失敗：' + e.message);
     });
+  }
+
+  // --- Participant dedup (defence in depth) --------------------------------
+  // Rooms created before this fix may already contain two participant docs
+  // for one student (same Google uid). Everywhere the teacher sees students
+  // (live dashboard, history detail, CSV) we collapse duplicates to one row.
+  function participantKey(p) {
+    if (p.uid) return 'uid:' + p.uid;
+    if (p.email) return 'email:' + String(p.email).toLowerCase();
+    return 'name:' + (p.name || '') + '|' + (p.classLabel || '') + '|' + (p.seat || '');
+  }
+  function participantUpdatedMs(p) {
+    var d = tsToDate(p.updatedAt) || tsToDate(p.finishedAt) || tsToDate(p.joinedAt);
+    return d ? d.getTime() : 0;
+  }
+  // One row per student. The finished record wins; otherwise the one with
+  // the highest answeredCount/score, then the latest update. The winner
+  // keeps _aliasIds (all duplicate doc ids) so answers / reset can find
+  // every doc belonging to that student.
+  function dedupeParticipants(list) {
+    var byKey = {};
+    var order = [];
+    list.forEach(function (p) {
+      var k = participantKey(p);
+      if (!byKey[k]) { byKey[k] = { winner: p, ids: [p.id] }; order.push(k); return; }
+      byKey[k].ids.push(p.id);
+      var w = byKey[k].winner;
+      var better = ((p.finished ? 1 : 0) - (w.finished ? 1 : 0))
+        || ((p.answeredCount || 0) - (w.answeredCount || 0))
+        || ((p.score || 0) - (w.score || 0))
+        || (participantUpdatedMs(p) - participantUpdatedMs(w));
+      if (better > 0) byKey[k].winner = p;
+    });
+    return order.map(function (k) {
+      var w = Object.assign({}, byKey[k].winner);
+      w._aliasIds = byKey[k].ids.slice();
+      w._dupCount = byKey[k].ids.length;
+      return w;
+    });
+  }
+  function participantMatches(p, participantId) {
+    if (p.id === participantId) return true;
+    return !!(p._aliasIds && p._aliasIds.indexOf(participantId) !== -1);
+  }
+  // Collapse answers to one per (student, question): prefer the answer
+  // stored under the winning participant doc, so a duplicate doc can never
+  // double-count a question in accuracy / scores / CSV.
+  function dedupeAnswers(ansList, dedupedParts) {
+    var winnerIdByKey = {};
+    var idToKey = {};
+    dedupedParts.forEach(function (p) {
+      var k = participantKey(p);
+      winnerIdByKey[k] = p.id;
+      (p._aliasIds || [p.id]).forEach(function (id) { idToKey[id] = k; });
+    });
+    var seen = {};
+    var out = [];
+    ansList.forEach(function (a) {
+      var k = idToKey[a.participantId];
+      if (!k) { out.push(a); return; } // answer for an unknown participant: keep as-is
+      var gk = k + '|' + a.questionId;
+      if (!(gk in seen)) { seen[gk] = out.length; out.push(a); return; }
+      if (a.participantId === winnerIdByKey[k] && out[seen[gk]].participantId !== winnerIdByKey[k]) {
+        out[seen[gk]] = a;
+      }
+    });
+    return out;
+  }
+
+  // --- Teacher room resume (Bug 2) ------------------------------------------
+  function rememberTeacherRoom(code) {
+    try {
+      localStorage.setItem(TEACHER_ROOM_KEY, JSON.stringify({
+        code: code,
+        teacherUid: currentUser ? currentUser.uid : '',
+        teacherEmail: currentUser ? (currentUser.email || '') : '',
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function forgetTeacherRoom() {
+    try { localStorage.removeItem(TEACHER_ROOM_KEY); } catch (e) {}
+  }
+  function getRememberedTeacherRoom() {
+    try {
+      var raw = localStorage.getItem(TEACHER_ROOM_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  // Show the "回到目前教室" card on the start screen, but only after
+  // confirming in Firestore that the remembered room still exists and is
+  // not ended. Clears the remembered room if it is gone / ended.
+  function refreshTeacherResumeCard() {
+    var card = document.getElementById('teacher-resume-card');
+    if (!card) return;
+    if (!isTeacher(currentUser)) { card.classList.add('hidden'); return; }
+    var rem = getRememberedTeacherRoom();
+    if (!rem || !rem.code) { card.classList.add('hidden'); return; }
+    if (!db) { card.classList.add('hidden'); return; }
+    db.collection('rooms').doc(rem.code).get().then(function (snap) {
+      if (!snap.exists || (snap.data().status || 'lobby') === 'ended') {
+        forgetTeacherRoom();
+        card.classList.add('hidden');
+        return;
+      }
+      document.getElementById('teacher-resume-text').textContent =
+        '教室代碼：' + rem.code + ' · 狀態：' + statusLabel(snap.data().status || 'lobby');
+      document.getElementById('teacher-resume-btn').textContent =
+        '回到目前教室（代碼 ' + rem.code + '）';
+      card.classList.remove('hidden');
+    }).catch(function () { card.classList.add('hidden'); });
+  }
+  // Reopen the live teacher dashboard for a room code: re-attach the
+  // participants / answers / room listeners (listenDashboard) so the
+  // dashboard is live again, not a stale snapshot.
+  function reopenTeacherRoom(code) {
+    if (!isTeacher(currentUser) || !db || !code) return;
+    rememberTeacherRoom(code); // also remember rooms reopened from history, not only freshly created ones
+    mode = 'teacher';
+    roomCode = code;
+    stopListeners();
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('teacher-history-screen').classList.add('hidden');
+    document.getElementById('teacher-history-detail-card').classList.add('hidden');
+    document.getElementById('teacher-screen').classList.remove('hidden');
+    document.getElementById('teacher-code').textContent = code;
+    listenDashboard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // --- Student history (users/{uid}/attempts/{attemptId}) -------------------
@@ -654,7 +796,7 @@
   }
   function participantScores(p, ansList) {
     var src = ansList || answersCache;
-    var list = src.filter(function (a) { return a.participantId === p.id && a.correct !== null; });
+    var list = src.filter(function (a) { return participantMatches(p, a.participantId) && a.correct !== null; });
     var total = list.filter(function (a) { return a.correct; }).length;
     var cloze = list.filter(function (a) {
       var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
@@ -685,6 +827,13 @@
       return;
     }
     if (!data) return;
+    // Defence in depth: collapse any pre-existing duplicate participant
+    // docs to one row per student (finished record wins), and collapse
+    // their answers to one per (student, question), so the CSV has exactly
+    // one row per student and its per-question columns come from the
+    // winning record.
+    parts = dedupeParticipants(parts);
+    ans = dedupeAnswers(ans, parts);
     var header = ['姓名', '班級', '座號', 'Email', '總成績', '總分84', '克漏字', '克漏字滿分60', '閱讀', '閱讀滿分24', '完成時間', 'Q71作答', 'Q82作答']
       // One column per answer item, in question order: Q1..Q68, Q69a/b/c, Q70, Q71, Q72..Q79, Q80a/b/c, Q81, Q82.
       // Written Q71/Q82 are blank here (ungraded); their text is in the Q71作答 / Q82作答 columns above.
@@ -698,7 +847,7 @@
     sorted.forEach(function (p) {
       var sc = participantScores(p, ans);
       var byQ = {};
-      ans.filter(function (a) { return a.participantId === p.id; }).forEach(function (a) { byQ[a.questionId] = a; });
+      ans.filter(function (a) { return participantMatches(p, a.participantId); }).forEach(function (a) { byQ[a.questionId] = a; });
       var written = function (qid) {
         var a = byQ[qid];
         return a && (a.answer || '').trim() ? (a.answer || '').trim() : '未作答';
@@ -818,16 +967,20 @@
     }));
   }
   function renderDashboard() {
-    document.getElementById('stat-joined').textContent = participantsCache.length;
-    var finished = participantsCache.filter(function (p) { return p.finished; });
+    // Dedupe first, so joined/finished counts and the average are computed
+    // from exactly the rows shown (no duplicate 作答中 + 已繳交 rows).
+    var parts = dedupeParticipants(participantsCache);
+    var dedupAns = dedupeAnswers(answersCache, parts);
+    document.getElementById('stat-joined').textContent = parts.length;
+    var finished = parts.filter(function (p) { return p.finished; });
     document.getElementById('stat-finished').textContent = finished.length;
     document.getElementById('stat-avg').textContent = finished.length
       ? (finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length).toFixed(1) + ' / 84'
       : '—';
     var lb = document.getElementById('leaderboard');
-    if (!participantsCache.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
+    if (!parts.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
     else {
-      var sorted = participantsCache.slice().sort(function (a, b) {
+      var sorted = parts.slice().sort(function (a, b) {
         return (b.score || 0) - (a.score || 0) || (b.answeredCount || 0) - (a.answeredCount || 0);
       });
       lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th><th>重交</th></tr>'
@@ -841,25 +994,25 @@
       });
     }
     var acc = document.getElementById('accuracy');
-    if (!answersCache.length) { acc.innerHTML = '<p>尚無作答資料。</p>'; }
+    if (!dedupAns.length) { acc.innerHTML = '<p>尚無作答資料。</p>'; }
     else {
       acc.innerHTML = '<table><tr><th>題號</th><th>作答人數</th><th>答對率</th></tr>'
         + data.questions.filter(function (q) { return q.answer_type !== 'written'; }).map(function (q) {
-          var list = answersCache.filter(function (a) { return a.questionId === q.id && a.correct !== null; });
+          var list = dedupAns.filter(function (a) { return a.questionId === q.id && a.correct !== null; });
           if (!list.length) return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>0</td><td>—</td></tr>';
           var ok = list.filter(function (a) { return a.correct; }).length;
           return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>' + list.length + '</td><td>' + Math.round(ok / list.length * 100) + '%（' + ok + '/' + list.length + '）</td></tr>';
         }).join('') + '</table>';
     }
     var wl = document.getElementById('written-list');
-    var written = answersCache.filter(function (a) {
+    var written = dedupAns.filter(function (a) {
       var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
       return q && q.answer_type === 'written' && (a.answer || '').trim() !== '';
     });
     if (!written.length) { wl.innerHTML = '<p>尚無寫作題作答。</p>'; }
     else {
       wl.innerHTML = written.map(function (a) {
-        var p = participantsCache.find(function (pp) { return pp.id === a.participantId; });
+        var p = parts.find(function (pp) { return participantMatches(pp, a.participantId); });
         var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
         return '<div class="card" style="margin-bottom:10px"><strong>Q' + esc(labelFor(q)) + ' · ' + esc(p ? p.name : a.participantId) + '</strong><p>' + esc(a.answer) + '</p><p>參考答案：' + esc(q.model_answer || '') + '</p></div>';
       }).join('');
@@ -876,17 +1029,25 @@
     if (!isTeacher(currentUser)) return;
     if (!db || !roomCode || !pid) return;
     if (!window.confirm('確定要讓「' + (name || pid) + '」重新繳交嗎？他的本次作答會被清除，要重新作答、重新交卷。')) return;
-    var pRef = roomRef(roomCode).collection('participants').doc(pid);
-    roomRef(roomCode).collection('answers').where('participantId', '==', pid).get()
+    // Reset every duplicate participant doc for this student (if any exist
+    // from before the deterministic-id fix), and delete all of their
+    // answers, so no stale duplicate row survives the reset.
+    var group = dedupeParticipants(participantsCache).find(function (pp) { return participantMatches(pp, pid); });
+    var aliasIds = group ? group._aliasIds.slice() : [pid];
+    roomRef(roomCode).collection('answers').get()
       .then(function (snap) {
         var batch = db.batch();
-        snap.forEach(function (d) { batch.delete(d.ref); });
-        batch.update(pRef, {
-          finished: false,
-          finishedAt: firebase.firestore.FieldValue.delete(),
-          score: 0,
-          answeredCount: 0,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        snap.forEach(function (d) {
+          if (aliasIds.indexOf(d.data().participantId) !== -1) batch.delete(d.ref);
+        });
+        aliasIds.forEach(function (id) {
+          batch.set(roomRef(roomCode).collection('participants').doc(id), {
+            finished: false,
+            finishedAt: firebase.firestore.FieldValue.delete(),
+            score: 0,
+            answeredCount: 0,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
         });
         return batch.commit();
       })
@@ -924,7 +1085,12 @@
         });
     }).then(function (res) {
       teacherHistoryRooms = res.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      // The current / live room goes first so the teacher can always get
+      // back to it from history; then newest first.
+      var statusRank = function (s) { return s === 'live' ? 0 : s === 'paused' ? 1 : s === 'lobby' ? 2 : 3; };
       teacherHistoryRooms.sort(function (a, b) {
+        var ra = statusRank(a.status || 'lobby') - statusRank(b.status || 'lobby');
+        if (ra) return ra;
         var da = tsToDate(a.createdAt) || new Date(0);
         var dbb = tsToDate(b.createdAt) || new Date(0);
         return dbb - da;
@@ -937,7 +1103,7 @@
       var jobs = teacherHistoryRooms.map(function (r) {
         return db.collection('rooms').doc(r.id).collection('participants').get()
           .then(function (psnap) {
-            var parts = psnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+            var parts = dedupeParticipants(psnap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }));
             var fin = parts.filter(function (p) { return p.finished; });
             r._joined = parts.length;
             r._finished = fin.length;
@@ -950,7 +1116,9 @@
         teacherHistoryRooms.forEach(function (r) {
           var b = document.createElement('button');
           b.type = 'button'; b.className = 'teacher-history-item';
+          var liveNow = (r.status === 'live' || r.status === 'paused');
           b.innerHTML = '<b>教室 ' + esc(r.code || r.id) + '</b> · ' + esc(statusLabel(r.status || 'lobby'))
+            + (liveNow ? ' · 進行中，點我回到教室' : '')
             + ' · ' + esc(fmtDate(r.createdAt, null))
             + '<br>已加入 ' + r._joined + ' 人 · 已交卷 ' + r._finished + ' 人 · 平均分 '
             + (r._avg == null ? '—' : r._avg.toFixed(1) + ' / 84');
@@ -965,6 +1133,19 @@
     });
   }
   function openTeacherHistoryRoom(code) {
+    if (!db) return;
+    // A room that is still running is not a stale snapshot: go back to the
+    // live teacher dashboard for it (listeners re-attached).
+    db.collection('rooms').doc(code).get().then(function (roomSnap) {
+      if (roomSnap.exists && (roomSnap.data().status || 'lobby') !== 'ended') {
+        document.getElementById('teacher-history-screen').classList.add('hidden');
+        reopenTeacherRoom(code);
+        return;
+      }
+      openTeacherHistoryRoomDetail(code);
+    }).catch(function () { openTeacherHistoryRoomDetail(code); });
+  }
+  function openTeacherHistoryRoomDetail(code) {
     if (!db) return;
     thRoomCode = code;
     document.getElementById('teacher-history-detail-card').classList.remove('hidden');
@@ -991,16 +1172,18 @@
     });
   }
   function renderTeacherHistoryDetail() {
-    document.getElementById('th-stat-joined').textContent = thParticipants.length;
-    var finished = thParticipants.filter(function (p) { return p.finished; });
+    var parts = dedupeParticipants(thParticipants);
+    var dedupAns = dedupeAnswers(thAnswers, parts);
+    document.getElementById('th-stat-joined').textContent = parts.length;
+    var finished = parts.filter(function (p) { return p.finished; });
     document.getElementById('th-stat-finished').textContent = finished.length;
     document.getElementById('th-stat-avg').textContent = finished.length
       ? (finished.reduce(function (a, p) { return a + (p.score || 0); }, 0) / finished.length).toFixed(1) + ' / 84'
       : '—';
     var lb = document.getElementById('th-detail-leaderboard');
-    if (!thParticipants.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
+    if (!parts.length) { lb.innerHTML = '<p>尚無學生加入。</p>'; }
     else {
-      var sorted = thParticipants.slice().sort(function (a, b) {
+      var sorted = parts.slice().sort(function (a, b) {
         return (b.score || 0) - (a.score || 0) || (b.answeredCount || 0) - (a.answeredCount || 0);
       });
       lb.innerHTML = '<table><tr><th>#</th><th>姓名</th><th>班級</th><th>座號</th><th>已作答</th><th>分數</th><th>狀態</th></tr>'
@@ -1009,25 +1192,25 @@
         }).join('') + '</table>';
     }
     var acc = document.getElementById('th-detail-accuracy');
-    if (!thAnswers.length) { acc.innerHTML = '<p>尚無作答資料。</p>'; }
+    if (!dedupAns.length) { acc.innerHTML = '<p>尚無作答資料。</p>'; }
     else {
       acc.innerHTML = '<table><tr><th>題號</th><th>作答人數</th><th>答對率</th></tr>'
         + data.questions.filter(function (q) { return q.answer_type !== 'written'; }).map(function (q) {
-          var list = thAnswers.filter(function (a) { return a.questionId === q.id && a.correct !== null; });
+          var list = dedupAns.filter(function (a) { return a.questionId === q.id && a.correct !== null; });
           if (!list.length) return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>0</td><td>—</td></tr>';
           var ok = list.filter(function (a) { return a.correct; }).length;
           return '<tr><td>Q' + esc(labelFor(q)) + '</td><td>' + list.length + '</td><td>' + Math.round(ok / list.length * 100) + '%（' + ok + '/' + list.length + '）</td></tr>';
         }).join('') + '</table>';
     }
     var wl = document.getElementById('th-detail-written');
-    var written = thAnswers.filter(function (a) {
+    var written = dedupAns.filter(function (a) {
       var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
       return q && q.answer_type === 'written' && (a.answer || '').trim() !== '';
     });
     if (!written.length) { wl.innerHTML = '<p>尚無寫作題作答。</p>'; }
     else {
       wl.innerHTML = written.map(function (a) {
-        var p = thParticipants.find(function (pp) { return pp.id === a.participantId; });
+        var p = parts.find(function (pp) { return participantMatches(pp, a.participantId); });
         var q = data.questions.find(function (qq) { return qq.id === a.questionId; });
         return '<div class="card" style="margin-bottom:10px"><strong>Q' + esc(labelFor(q)) + ' · ' + esc(p ? p.name : a.participantId) + '</strong><p>' + esc(a.answer) + '</p><p>參考答案：' + esc(q.model_answer || '') + '</p></div>';
       }).join('');
@@ -1049,6 +1232,7 @@
       teacherUid: currentUser ? currentUser.uid : '',
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     }).then(function () {
+      rememberTeacherRoom(roomCode);
       document.getElementById('teacher-code').textContent = roomCode;
       document.getElementById('start-screen').classList.add('hidden');
       document.getElementById('teacher-screen').classList.remove('hidden');
@@ -1059,12 +1243,21 @@
   document.getElementById('room-start-btn').addEventListener('click', function () { setRoomStatus('live'); });
   document.getElementById('room-pause-btn').addEventListener('click', function () { setRoomStatus('paused'); });
   document.getElementById('room-resume-btn').addEventListener('click', function () { setRoomStatus('live'); });
-  document.getElementById('room-end-btn').addEventListener('click', function () { setRoomStatus('ended'); });
+  document.getElementById('room-end-btn').addEventListener('click', function () { setRoomStatus('ended'); forgetTeacherRoom(); });
   document.getElementById('teacher-back-btn').addEventListener('click', function () {
+    // The room keeps running in Firestore (students can keep answering);
+    // only this page's listeners stop. roomCode is cleared locally, but the
+    // remembered room in localStorage stays, so the start screen offers
+    // "回到目前教室" and the teacher can re-attach the live dashboard.
     stopListeners();
     roomCode = ''; roomStatus = '';
     document.getElementById('teacher-screen').classList.add('hidden');
     document.getElementById('start-screen').classList.remove('hidden');
+    refreshTeacherResumeCard();
+  });
+  document.getElementById('teacher-resume-btn').addEventListener('click', function () {
+    var rem = getRememberedTeacherRoom();
+    if (rem && rem.code) reopenTeacherRoom(rem.code);
   });
 
   // --- Student flow ---------------------------------------------------------
@@ -1123,6 +1316,8 @@
       });
   }
   document.getElementById('join-room-btn').addEventListener('click', function () {
+    var joinBtn = document.getElementById('join-room-btn');
+    if (joiningRoom) return; // ignore a second click / double-tap while joining
     var who = requireName();
     if (!who) return;
     if (!requireLoginFor('student')) return;
@@ -1135,19 +1330,22 @@
     }
     codeErr.classList.add('hidden');
     if (!initFirebase()) return;
+    joiningRoom = true;
+    joinBtn.disabled = true;
     alreadySubmitted = false;
     roomRef(code).get().then(function (snap) {
       if (!snap.exists) { setFbError('找不到這個教室代碼，請再確認一次。'); return null; }
       roomCode = code;
       roomStatus = snap.data().status || 'lobby';
-      // Look for this student's existing record in the room (by Google uid).
-      return roomRef(code).collection('participants').where('uid', '==', currentUser.uid).limit(1).get();
-    }).then(function (qsnap) {
-      if (!qsnap) return; // room not found; error already shown
-      if (!qsnap.empty) {
-        var doc = qsnap.docs[0];
-        participantId = doc.id;
-        var pdata = doc.data();
+      // The participant doc id IS the student's Google uid, so joining is
+      // an idempotent set() on one doc: even if two joins race, Firestore
+      // writes land on the same document and no second row can appear.
+      participantId = participantDocId();
+      return roomRef(code).collection('participants').doc(participantId).get();
+    }).then(function (psnap) {
+      if (!psnap) return; // room not found; error already shown
+      if (psnap.exists) {
+        var pdata = psnap.data();
         if (pdata.finished) {
           // Already submitted this quiz (even if the room has since ended):
           // show the submitted view, never a fresh quiz.
@@ -1166,7 +1364,6 @@
       }
       // First time joining this room.
       if (roomStatus === 'ended') { setFbError('這個教室的測驗已經結束，請向老師索取新的教室。'); roomCode = ''; return; }
-      participantId = genParticipantId();
       try { localStorage.setItem('l8-firebase-student', JSON.stringify({ roomCode: roomCode, participantId: participantId, name: who.name })); } catch (e) {}
       return roomRef(code).collection('participants').doc(participantId).set({
         name: who.name,
@@ -1190,7 +1387,8 @@
         updateStudentView();
         if (s === 'ended' && wasLive && !submitted) submitAll();
       }));
-    }).catch(function (e) { setFbError('加入教室失敗：' + e.message); });
+    }).catch(function (e) { setFbError('加入教室失敗：' + e.message); })
+    .then(function () { joiningRoom = false; joinBtn.disabled = false; });
   });
 
   // --- Existing quiz rendering / grading (unchanged logic) ------------------
@@ -1558,6 +1756,7 @@
       data = json;
       document.getElementById('loading').classList.add('hidden');
       document.getElementById('start-screen').classList.remove('hidden');
+      refreshTeacherResumeCard();
     })
     .catch(function (e) {
       document.getElementById('loading').classList.add('hidden');

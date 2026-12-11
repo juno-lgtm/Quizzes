@@ -300,6 +300,15 @@
       <nav class="tabs" id="tabs" aria-label="文章"></nav>
       <div id="passages"></div>
 
+      <div class="card hidden" id="submit-confirm">
+        <h2 style="margin-top:0">確定要交卷嗎？</h2>
+        <p id="submit-confirm-text"></p>
+        <p>
+          <button class="btn" id="submit-confirm-yes" type="button">確定交卷</button>
+          <button class="btn btn-secondary" id="submit-confirm-no" type="button">繼續作答</button>
+        </p>
+      </div>
+
       <div class="card">
         <p>作答完成後，請按下方「交卷」查看分數與詳解。</p>
         <button class="btn" id="submit-btn" type="button">交卷 / Submit all</button>
@@ -357,6 +366,7 @@
   var passageCollapsed = {}; // passage id -> true/false (user choice kept across tab switches)
   var submitting = false; // true while a submit is in flight (blocks double-click / rapid double-submit)
   var alreadySubmitted = false; // student already submitted this room (one submission per quiz)
+  var endedAutoSubmit = false; // true only while the room-end auto-submit is running
   var thRoomCode = ''; // room code currently shown in the teacher history detail view
   var joiningRoom = false; // join in-flight guard: ignore a second join click while one is in progress
   var TEACHER_ROOM_KEY = 'l8-teacher-room'; // localStorage: the teacher's current (not ended) room
@@ -1272,6 +1282,9 @@
     document.getElementById('submit-btn').disabled = true;
     document.getElementById('submit-btn-2').disabled = true;
   }
+  // True once the quiz is submitted (or the student already submitted this
+  // room): answers are read-only from then on, on every passage.
+  function answersLocked() { return submitted || alreadySubmitted; }
   function loadSubmittedView() {
     return roomRef(roomCode).collection('answers').where('participantId', '==', participantId).get()
       .then(function (snap) {
@@ -1359,7 +1372,10 @@
         var wasLive = roomStatus === 'live';
         roomStatus = s;
         updateStudentView();
-        if (s === 'ended' && wasLive && !submitted) submitAll();
+        // Teacher ended the room while the student was still answering:
+        // auto-submit (no confirm dialog — the room is over), and say so
+        // clearly in the submitted banner (see doSubmit).
+        if (s === 'ended' && wasLive && !submitted) { endedAutoSubmit = true; submitAll(true); }
       }));
     }).catch(function (e) { setFbError('加入教室失敗：' + e.message); })
     .then(function () { joiningRoom = false; joinBtn.disabled = false; });
@@ -1414,6 +1430,10 @@
     bindInputs();
     bindPassageToggles();
     if (submitted) { showFeedback(); }
+    // Tab switches re-render every passage from scratch: re-apply the lock,
+    // otherwise inputs on other passages come back looking enabled (but
+    // their changes are silently ignored) in the submitted view.
+    if (answersLocked()) { lockAnswers(); }
     updateProgress();
   }
 
@@ -1435,18 +1455,19 @@
   }
 
   function renderQuestion(q) {
+    var locked = answersLocked() ? ' disabled' : '';
     var out = '<div class="question" id="q-' + esc(q.id) + '">';
     out += '<h3>Q' + esc(labelFor(q)) + '<span class="badge' + (q.answer_type === 'written' ? ' written' : '') + '">' + esc(typeLabel(q)) + '</span></h3>';
     out += '<p>' + esc(q.prompt) + '</p>';
     if (q.answer_type === 'multiple-choice') {
       Object.keys(q.options).forEach(function (letter) {
         var checked = answers[q.id] === letter ? ' checked' : '';
-        out += '<label class="opt"><input type="radio" name="q-' + esc(q.id) + '" value="' + esc(letter) + '"' + checked + '> <strong>' + esc(letter) + '.</strong> ' + esc(q.options[letter]) + '</label>';
+        out += '<label class="opt"><input type="radio" name="q-' + esc(q.id) + '" value="' + esc(letter) + '"' + checked + locked + '> <strong>' + esc(letter) + '.</strong> ' + esc(q.options[letter]) + '</label>';
       });
     } else if (q.answer_type === 'fill-in') {
-      out += '<input type="text" data-qid="' + esc(q.id) + '" placeholder="請輸入答案" value="' + esc(answers[q.id] || '') + '" autocomplete="off">';
+      out += '<input type="text" data-qid="' + esc(q.id) + '" placeholder="請輸入答案" value="' + esc(answers[q.id] || '') + '" autocomplete="off"' + locked + '>';
     } else {
-      out += '<textarea data-qid="' + esc(q.id) + '" placeholder="請用英文作答">' + esc(answers[q.id] || '') + '</textarea>';
+      out += '<textarea data-qid="' + esc(q.id) + '" placeholder="請用英文作答"' + locked + '>' + esc(answers[q.id] || '') + '</textarea>';
       out += '<p>此題不計分，交卷後會顯示參考答案，請老師批改。</p>';
     }
     out += '<div class="feedback" id="fb-' + esc(q.id) + '"></div>';
@@ -1596,7 +1617,15 @@
       data.questions.forEach(function (q) { saveAnswer(q); });
       lockAnswers();
       document.getElementById('submitted-banner').classList.remove('hidden');
-      document.getElementById('submitted-banner-text').textContent = '已繳交，成績如上。需要修改請找老師按「允許重交」。';
+      document.getElementById('submitted-banner-text').textContent = endedAutoSubmit
+        ? '老師已結束測驗，已自動交卷，成績如上。需要修改請找老師按「允許重交」。'
+        : '已繳交，成績如上。需要修改請找老師按「允許重交」。';
+      endedAutoSubmit = false;
+      // If the room ended while the student was answering, the lobby card
+      // was showing and the quiz body was hidden: show the submitted view
+      // (score + read-only answers) instead of leaving the student on the
+      // "測驗已結束" lobby card with no score to see.
+      updateStudentView();
     }
     // Release the double-click lock shortly after; a deliberate later click
     // in solo practice may submit again (practice can be retaken), but a
@@ -1604,7 +1633,18 @@
     setTimeout(function () { submitting = false; }, 1500);
   }
 
-  function submitAll() {
+  // Manual submit (交卷 button): ask first. One tap on the always-visible
+  // 交卷 button used to finalise the whole 84-question quiz with no warning
+  // — e.g. after answering only Passage 1 — and in a live room a submit
+  // cannot be undone except by the teacher's 「允許重交」. The confirm card
+  // shows how many are answered so the student can go back and finish.
+  // auto=true is only for the room-end auto-submit (the room is over, so
+  // there is nothing to confirm).
+  function submitAll(auto) {
+    // NB: submitAll is also wired directly as a click handler, so when it
+    // is called by the browser `auto` is the click Event (truthy). Only an
+    // explicit `true` counts as an auto-submit.
+    auto = (auto === true);
     // (a) Double-click / rapid double-submit: ignore while one submit is in flight.
     if (submitting) return;
     // (b) One submission per student per room: refuse a second submit.
@@ -1613,6 +1653,23 @@
       document.getElementById('submitted-banner-text').textContent = '你已經繳交過這次測驗，不能重複繳交。需要修改請找老師按「允許重交」。';
       return;
     }
+    if (!auto) {
+      var done = gradedAnsweredCount();
+      var total = gradedTotal();
+      document.getElementById('submit-confirm-text').textContent =
+        '已作答 ' + done + ' / ' + total + ' 題' +
+        (done < total ? '，還有 ' + (total - done) + ' 題未作答' : '，全部都答完了') +
+        '。確定要交卷嗎？交卷後會顯示詳解，而且不能再修改。';
+      document.getElementById('submit-confirm').classList.remove('hidden');
+      document.getElementById('submit-confirm').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    submitNow();
+  }
+
+  function submitNow() {
+    document.getElementById('submit-confirm').classList.add('hidden');
+    if (submitting) return;
     if (mode === 'student' && db && roomCode && participantId) {
       // Re-check the server record before saving: the student may have
       // already submitted from another device / tab.
@@ -1628,6 +1685,7 @@
             document.getElementById('submitted-banner').classList.remove('hidden');
             document.getElementById('submitted-banner-text').textContent = '你已經繳交過這次測驗，不能重複繳交。需要修改請找老師按「允許重交」。';
             submitting = false;
+            updateStudentView();
           } else {
             doSubmit();
           }
@@ -1651,10 +1709,12 @@
     submitted = false;
     submitting = false;
     alreadySubmitted = false;
+    endedAutoSubmit = false;
     resetTimer();
     startTimer(); // a fresh attempt starts timing again immediately
     document.getElementById('results').classList.remove('show');
     document.getElementById('submitted-banner').classList.add('hidden');
+    document.getElementById('submit-confirm').classList.add('hidden');
     document.getElementById('submit-btn').disabled = false;
     document.getElementById('submit-btn-2').disabled = false;
     renderTabs(); renderPassages();
@@ -1714,6 +1774,10 @@
   });
   document.getElementById('submit-btn').addEventListener('click', submitAll);
   document.getElementById('submit-btn-2').addEventListener('click', submitAll);
+  document.getElementById('submit-confirm-yes').addEventListener('click', function () { submitNow(); });
+  document.getElementById('submit-confirm-no').addEventListener('click', function () {
+    document.getElementById('submit-confirm').classList.add('hidden');
+  });
   document.getElementById('retry-btn').addEventListener('click', resetAll);
 
   if (!FIREBASE_CONFIGURED) {

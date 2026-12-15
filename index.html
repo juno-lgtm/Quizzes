@@ -41,10 +41,20 @@
   table { width: 100%; border-collapse: collapse; font-size: .95rem; }
   th, td { border-bottom: 1px solid #e5e7eb; padding: 8px 6px; text-align: left; }
   th { background: #f9fafb; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; position: sticky; top: 64px; background: #f3f4f6; padding: 10px 0; z-index: 5; }
-  .tab { border: 2px solid #0f766e; background: #fff; color: #0f766e; border-radius: 999px; padding: 10px 14px; min-height: 44px; cursor: pointer; font-weight: 600; }
+  /* Part navigation: a vertical sidebar rail on the left of the quiz area.
+     It sits in normal flow beside the questions (never fixed/overlay), so it
+     cannot cover question text on small devices. On phones it is a slim
+     number rail (1-8); on wider screens it shows fuller labels. */
+  .quiz-layout { display: flex; gap: 12px; align-items: flex-start; }
+  .tabs { position: sticky; top: 92px; flex: 0 0 52px; display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); overflow-y: auto; padding: 2px; }
+  .tab { border: 2px solid #0f766e; background: #fff; color: #0f766e; border-radius: 12px; padding: 10px 4px; min-height: 52px; cursor: pointer; font-weight: 600; text-align: center; line-height: 1.3; }
   .tab.active { background: #0f766e; color: #fff; }
-  .tab .count { font-weight: 400; opacity: .85; }
+  .tab.done { border-color: #16a34a; }
+  .tab .tab-num { display: block; font-size: 1.15rem; font-weight: 800; }
+  .tab .tab-label, .tab .tab-title { display: none; }
+  .tab .count { display: block; font-size: .72rem; font-weight: 400; opacity: .85; }
+  #passages { flex: 1 1 auto; min-width: 0; }
+  #part-progress { scroll-margin-top: 96px; }
   /* Sticky timer / progress top bar (visible while answering) */
   #topbar { position: sticky; top: 0; z-index: 30; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
   .topbar-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 10px 14px; font-size: 1rem; }
@@ -61,6 +71,24 @@
   #leaderboard, #accuracy { overflow-x: auto; }
   #leaderboard table, #accuracy table { min-width: 480px; }
   .passage-text { background: #f9fafb; border-left: 4px solid #0f766e; padding: 14px; border-radius: 0 8px 8px 0; }
+  /* Passage + questions: stacked on phones (collapsible passage above the
+     questions); side by side on tablets/desktop/projector so students can
+     read and answer without scrolling back and forth. The passage column
+     sticks in view while the questions scroll. */
+  @media (min-width: 900px) {
+    main { max-width: 1240px; }
+    .tabs { flex-basis: 172px; }
+    .tab { text-align: left; padding: 10px 12px; }
+    .tab .tab-num { display: none; }
+    .tab .tab-label { display: block; font-weight: 800; }
+    .tab .tab-title { display: block; font-size: .82rem; font-weight: 400; opacity: .9; overflow-wrap: break-word; }
+    .tab .count { display: inline; font-size: .85rem; }
+    .passage-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .passage-col { position: sticky; top: 92px; max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); overflow-y: auto; }
+    .passage-col .passage-text.collapsed { display: block; }
+    .passage-col .passage-toggle .toggle-label { display: none; }
+    .questions-col .question:first-child { border-top: none; padding-top: 4px; }
+  }
   .question { border-top: 1px solid #e5e7eb; padding: 18px 0; }
   .question h3 { margin: 0 0 8px; font-size: 1.05rem; }
   .badge { display: inline-block; font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; background: #e0f2fe; color: #075985; }
@@ -117,8 +145,9 @@
     main { padding: 12px 10px 140px; }
     .card { padding: 16px 14px; }
     .code-big { font-size: 2.2rem; letter-spacing: .2em; }
-    .tabs { top: 84px; }
-    .tab { padding: 8px 10px; font-size: .92rem; min-height: 44px; }
+    .quiz-layout { gap: 8px; }
+    .tabs { top: 108px; flex-basis: 48px; }
+    .tab { padding: 8px 2px; font-size: .92rem; min-height: 48px; }
     .topbar-row { gap: 10px; padding: 8px 12px; font-size: .95rem; }
     .topbar-item strong { font-size: 1.05rem; }
     .passage-toggle { padding: 12px; font-size: 1rem; min-height: 52px; }
@@ -314,8 +343,10 @@
       </div>
 
       <p class="part-progress" id="part-progress"></p>
-      <nav class="tabs" id="tabs" aria-label="文章"></nav>
-      <div id="passages"></div>
+      <div class="quiz-layout">
+        <nav class="tabs" id="tabs" aria-label="部分"></nav>
+        <div id="passages"></div>
+      </div>
 
       <div class="card hidden" id="submit-confirm">
         <h2 style="margin-top:0">確定要交卷嗎？</h2>
@@ -1415,9 +1446,17 @@
       var done = qs.filter(function (q) { return (answers[q.id] || '').trim() !== ''; }).length;
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'tab' + (i === currentPassage ? ' active' : '');
-      b.innerHTML = esc(p.number + ' · ' + p.title) + ' <span class="count">(' + done + '/' + qs.length + ')</span>';
-      b.addEventListener('click', function () { currentPassage = i; renderTabs(); renderPassages(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      var partDone = qs.length > 0 && done === qs.length;
+      b.className = 'tab' + (i === currentPassage ? ' active' : '') + (partDone ? ' done' : '');
+      // Sidebar part box: big number on phones, fuller label on wide screens
+      // (CSS switches which spans show); a check marks a finished part.
+      b.innerHTML = '<span class="tab-num">' + (i + 1) + (partDone ? ' ✓' : '') + '</span>'
+        + '<span class="tab-label">第 ' + (i + 1) + ' 部分' + (partDone ? ' ✓' : '') + '</span>'
+        + '<span class="tab-title">' + esc(p.title) + '</span>'
+        + '<span class="count">(' + done + '/' + qs.length + ')</span>';
+      b.title = '第 ' + (i + 1) + ' 部分 · ' + p.title;
+      b.setAttribute('aria-label', '第 ' + (i + 1) + ' 部分 ' + p.title + '，已答 ' + done + '/' + qs.length);
+      b.addEventListener('click', function () { currentPassage = i; renderTabs(); renderPassages(); scrollToQuizTop(); });
       tabs.appendChild(b);
     });
   }
@@ -1440,12 +1479,15 @@
       var qs = data.questions.filter(function (q) { return q.passage_id === p.id; });
       var collapsed = passageCollapsed.hasOwnProperty(p.id) ? passageCollapsed[p.id] : isMobile;
       passageCollapsed[p.id] = collapsed;
-      var html = '<div class="passage-head">'
+      // Two columns on wide screens (passage left, questions right); stacked
+      // on phones. See .passage-cols in the CSS.
+      var html = '<div class="passage-cols"><div class="passage-col"><div class="passage-head">'
         + '<button type="button" class="passage-toggle" data-pid="' + esc(p.id) + '" aria-expanded="' + (!collapsed) + '">'
         + '<span>' + esc(p.number + '. ' + p.title) + '</span>'
         + '<span class="toggle-label">' + (collapsed ? '展開文章 ▼' : '收起文章 ▲') + '</span></button>'
         + '<p class="passage-meta"><strong>' + esc(p.section) + '</strong> · Q' + esc(p.questions) + '</p></div>'
-        + '<div class="passage-text' + (collapsed ? ' collapsed' : '') + '" id="pt-' + esc(p.id) + '">' + paras + '</div>';
+        + '<div class="passage-text' + (collapsed ? ' collapsed' : '') + '" id="pt-' + esc(p.id) + '">' + paras + '</div></div>'
+        + '<div class="questions-col">';
       qs.forEach(function (q) {
         html += renderQuestion(q);
       });
@@ -1464,6 +1506,7 @@
           html += '<p class="last-part-note">🏁 這是最後一部分（第 ' + data.passages.length + ' / ' + data.passages.length + ' 部分）。檢查一下答案，全部完成後再按下方「交卷」。</p>';
         }
       }
+      html += '</div></div>';
       sec.innerHTML = html;
       wrap.appendChild(sec);
     });
@@ -1495,15 +1538,22 @@
     });
   }
 
-  // 「下一部分」 buttons (bottom of Parts 1-7): jump to the next passage tab
-  // and scroll back to the top of the passage area.
+  // Scroll back to the top of the quiz area (part progress line), clear of
+  // the sticky timer bar. Used by sidebar part switches and 下一部分.
+  function scrollToQuizTop() {
+    var el = document.getElementById('part-progress');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // 「下一部分」 buttons (bottom of Parts 1-7): jump to the next part and
+  // scroll back to the top of the quiz area.
   function bindNextPartButtons() {
     document.querySelectorAll('#passages .btn-next').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (answersLocked()) return;
         currentPassage = parseInt(btn.getAttribute('data-next-part'), 10);
         renderTabs(); renderPassages();
-        document.getElementById('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollToQuizTop();
       });
     });
   }

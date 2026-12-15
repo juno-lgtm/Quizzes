@@ -79,6 +79,22 @@
   .progress-fill { height: 100%; background: #0f766e; width: 0%; }
   .submit-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 12px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; z-index: 10; }
   .submit-bar span { font-weight: 600; }
+  /* Part progress line above the tabs: which of the 8 parts the student is
+     on, so finishing Part 1 does not look like finishing the whole quiz. */
+  .part-progress { font-weight: 700; color: #0f766e; margin: 0 0 8px; font-size: 1.05rem; }
+  /* Big "next part" button at the bottom of Parts 1-7. It is deliberately
+     larger and a different colour from the teal 交卷 button, so after
+     finishing a part the obvious next tap is "continue", not "submit". */
+  .next-part-wrap { margin-top: 20px; padding-top: 16px; border-top: 2px dashed #d1d5db; text-align: center; }
+  .next-part-hint { font-weight: 700; margin: 0 0 10px; }
+  .btn-next { display: block; width: 100%; background: #ea580c; font-size: 1.2rem; padding: 18px 22px; min-height: 64px; border-radius: 12px; }
+  .btn-next:hover { background: #c2410c; }
+  .last-part-note { margin-top: 20px; padding: 14px; border-top: 2px dashed #d1d5db; font-weight: 700; text-align: center; }
+  /* Submit confirmation: when questions are still unanswered the card turns
+     into a warning and 繼續作答 becomes the primary button. */
+  #submit-confirm-text { white-space: pre-line; }
+  #submit-confirm.confirm-warn { border: 2px solid #fca5a5; background: #fef2f2; }
+  .confirm-actions { display: flex; gap: 10px; flex-wrap: wrap; }
   #results { display: none; }
   #results.show { display: block; }
   .score { font-size: 2rem; font-weight: 800; color: #0f766e; }
@@ -297,20 +313,21 @@
         <p><button class="btn btn-secondary" id="retry-btn" type="button">重新作答</button></p>
       </div>
 
+      <p class="part-progress" id="part-progress"></p>
       <nav class="tabs" id="tabs" aria-label="文章"></nav>
       <div id="passages"></div>
 
       <div class="card hidden" id="submit-confirm">
         <h2 style="margin-top:0">確定要交卷嗎？</h2>
         <p id="submit-confirm-text"></p>
-        <p>
+        <p class="confirm-actions">
           <button class="btn" id="submit-confirm-yes" type="button">確定交卷</button>
           <button class="btn btn-secondary" id="submit-confirm-no" type="button">繼續作答</button>
         </p>
       </div>
 
       <div class="card">
-        <p>作答完成後，請按下方「交卷」查看分數與詳解。</p>
+        <p>全部 8 個部分都作答完成後，再按下方「交卷」查看分數與詳解。</p>
         <button class="btn" id="submit-btn" type="button">交卷 / Submit all</button>
       </div>
     </div>
@@ -1281,6 +1298,14 @@
     document.querySelectorAll('#passages input, #passages textarea').forEach(function (el) { el.disabled = true; });
     document.getElementById('submit-btn').disabled = true;
     document.getElementById('submit-btn-2').disabled = true;
+    hideNextPartNav();
+  }
+  // After submitting, the 「下一部分」 buttons / last-part note go away: the
+  // quiz is over, and re-rendering passages already omits them when locked.
+  function hideNextPartNav() {
+    document.querySelectorAll('#passages .next-part-wrap, #passages .last-part-note').forEach(function (el) {
+      el.classList.add('hidden');
+    });
   }
   // True once the quiz is submitted (or the student already submitted this
   // room): answers are read-only from then on, on every passage.
@@ -1424,11 +1449,27 @@
       qs.forEach(function (q) {
         html += renderQuestion(q);
       });
+      // Bottom-of-part navigation. Students used to finish Part 1, see the
+      // always-visible 交卷 button, and think the quiz was over. Parts 1-7
+      // end with a big orange 「下一部分」 button (the obvious next tap);
+      // Part 8 instead says plainly that it is the last part. Neither is
+      // rendered once answers are locked (submitted / already submitted).
+      if (!answersLocked()) {
+        if (i < data.passages.length - 1) {
+          html += '<div class="next-part-wrap">'
+            + '<p class="next-part-hint">做完第 ' + (i + 1) + ' 部分了嗎？測驗還沒結束喔，後面還有 ' + (data.passages.length - 1 - i) + ' 個部分！</p>'
+            + '<button type="button" class="btn btn-next" data-next-part="' + (i + 1) + '">下一部分 ▶ Next part（第 ' + (i + 2) + ' / ' + data.passages.length + ' 部分）</button>'
+            + '</div>';
+        } else {
+          html += '<p class="last-part-note">🏁 這是最後一部分（第 ' + data.passages.length + ' / ' + data.passages.length + ' 部分）。檢查一下答案，全部完成後再按下方「交卷」。</p>';
+        }
+      }
       sec.innerHTML = html;
       wrap.appendChild(sec);
     });
     bindInputs();
     bindPassageToggles();
+    bindNextPartButtons();
     if (submitted) { showFeedback(); }
     // Tab switches re-render every passage from scratch: re-apply the lock,
     // otherwise inputs on other passages come back looking enabled (but
@@ -1452,6 +1493,40 @@
         if (lab) lab.textContent = nowCollapsed ? '展開文章 ▼' : '收起文章 ▲';
       });
     });
+  }
+
+  // 「下一部分」 buttons (bottom of Parts 1-7): jump to the next passage tab
+  // and scroll back to the top of the passage area.
+  function bindNextPartButtons() {
+    document.querySelectorAll('#passages .btn-next').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (answersLocked()) return;
+        currentPassage = parseInt(btn.getAttribute('data-next-part'), 10);
+        renderTabs(); renderPassages();
+        document.getElementById('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  // Answered / total question count for one passage (part), matching the
+  // (done/total) counts shown on the tabs.
+  function partStats(i) {
+    var qs = data.questions.filter(function (q) { return q.passage_id === data.passages[i].id; });
+    var done = qs.filter(function (q) { return (answers[q.id] || '').trim() !== ''; }).length;
+    return { done: done, total: qs.length };
+  }
+
+  // 「第 X / 8 部分 · 本部分已答 a / b 題」 line above the tabs, so students
+  // can always see there are more parts after this one.
+  function updatePartProgress() {
+    var el = document.getElementById('part-progress');
+    if (!el || !data) return;
+    var s = partStats(currentPassage);
+    var totalParts = data.passages.length;
+    el.textContent = '第 ' + (currentPassage + 1) + ' / ' + totalParts + ' 部分 · 本部分已答 ' + s.done + ' / ' + s.total + ' 題'
+      + (currentPassage < totalParts - 1
+        ? '（後面還有 ' + (totalParts - 1 - currentPassage) + ' 個部分）'
+        : '（最後一部分）');
   }
 
   function renderQuestion(q) {
@@ -1547,6 +1622,7 @@
     if (tp) tp.textContent = (total ? Math.round(done / total * 100) : 0) + '%';
     var tf = document.getElementById('topbar-fill');
     if (tf) tf.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    updatePartProgress();
   }
 
   function isCorrect(q) {
@@ -1607,6 +1683,7 @@
   function doSubmit() {
     submitted = true;
     stopTimer(); // freeze the elapsed time in the top bar
+    hideNextPartNav(); // quiz over: no more 「下一部分」 prompts (solo too)
     renderScoreCard();
     showFeedback();
     document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
@@ -1656,12 +1733,43 @@
     if (!auto) {
       var done = gradedAnsweredCount();
       var total = gradedTotal();
-      document.getElementById('submit-confirm-text').textContent =
-        '已作答 ' + done + ' / ' + total + ' 題' +
-        (done < total ? '，還有 ' + (total - done) + ' 題未作答' : '，全部都答完了') +
-        '。確定要交卷嗎？交卷後會顯示詳解，而且不能再修改。';
-      document.getElementById('submit-confirm').classList.remove('hidden');
-      document.getElementById('submit-confirm').scrollIntoView({ behavior: 'smooth' });
+      var card = document.getElementById('submit-confirm');
+      var yesBtn = document.getElementById('submit-confirm-yes');
+      var noBtn = document.getElementById('submit-confirm-no');
+      if (done < total) {
+        // Explicit warning: students who finished only Part 1 must see that
+        // most of the quiz is still unanswered, and which parts remain.
+        // 繼續作答 becomes the big primary button (shown first); submitting
+        // anyway is demoted to a secondary 「還是交卷」.
+        var remaining = [];
+        data.passages.forEach(function (p, i) {
+          var s = partStats(i);
+          if (s.done < s.total) remaining.push('第 ' + (i + 1) + ' 部分（還剩 ' + (s.total - s.done) + ' 題）');
+        });
+        document.getElementById('submit-confirm-text').textContent =
+          '⚠️ 你只作答了 ' + done + ' / ' + total + ' 題，還有 ' + (total - done) + ' 題未作答！\n' +
+          '未完成的部分：' + remaining.join('、') + '。\n' +
+          '交卷後就不能再修改了。先按「繼續作答」把題目做完吧！';
+        card.classList.add('confirm-warn');
+        yesBtn.textContent = '還是交卷';
+        yesBtn.className = 'btn btn-secondary';
+        yesBtn.style.order = '2';
+        noBtn.textContent = '繼續作答';
+        noBtn.className = 'btn';
+        noBtn.style.order = '1';
+      } else {
+        document.getElementById('submit-confirm-text').textContent =
+          '已作答 ' + done + ' / ' + total + ' 題，全部都答完了。確定要交卷嗎？交卷後會顯示詳解，而且不能再修改。';
+        card.classList.remove('confirm-warn');
+        yesBtn.textContent = '確定交卷';
+        yesBtn.className = 'btn';
+        yesBtn.style.order = '1';
+        noBtn.textContent = '繼續作答';
+        noBtn.className = 'btn btn-secondary';
+        noBtn.style.order = '2';
+      }
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth' });
       return;
     }
     submitNow();

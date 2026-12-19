@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock 3rd Monthly Test L7~L9（加強版）— Digital Quiz</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+:root{--ink:#1c2430;--muted:#5b6774;--line:#d8dee6;--accent:#1f5fa8;--accent2:#e8710a;--good:#137333;--bad:#b3261e;--bg:#f4f6f9;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.55}
+header{background:#123a63;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;font-size:14px;opacity:.9}
+.wrap{max-width:1280px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.hidden{display:none!important}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;cursor:pointer;min-height:44px}
+button.secondary{background:#fff;color:var(--accent)}
+button.orange{background:var(--accent2);border-color:var(--accent2);font-size:19px;font-weight:700;padding:14px 22px;width:100%}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row label{font-size:15px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted)}
+.error{color:var(--bad);font-size:15px;margin-top:8px}
+.okmsg{color:var(--good);font-size:15px;margin-top:8px}
+.layout{display:flex;gap:14px;align-items:flex-start}
+.rail{flex:0 0 168px;position:sticky;top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.rail button{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin-bottom:8px;padding:10px}
+.rail button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rail .cnt{float:right;font-size:13px;opacity:.85}
+.main{flex:1;min-width:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.passage{position:sticky;top:10px;max-height:calc(100vh - 30px);overflow:auto;background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:14px}
+.passage h3{margin:6px 0 8px}
+.passage p{margin:0 0 10px}
+.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:#fff}
+.q .stem{font-weight:600;margin-bottom:10px;white-space:pre-line}
+.q .pts{color:var(--muted);font-weight:400;font-size:14px}
+.opt{display:block;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;min-height:44px}
+.opt input{margin-right:8px;width:20px;height:20px;vertical-align:-4px}
+.opt.sel{border-color:var(--accent);background:#eaf2fb}
+.opt.correct{border-color:var(--good);background:#e6f4ea}
+.opt.wrong{border-color:var(--bad);background:#fce8e6}
+.review{margin-top:10px;font-size:15px;border-top:1px dashed var(--line);padding-top:8px}
+.review .good{color:var(--good);font-weight:700}
+.review .bad{color:var(--bad);font-weight:700}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.bank span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fbfcfe;font-size:15px}
+.progressline{font-weight:700;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#eef3f9}
+.ptag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:1px;font-size:12px}
+.ptag.done{background:#e6f4ea;border-color:var(--good)}
+.pbar{height:8px;background:#e8edf3;border-radius:99px;overflow:hidden;min-width:70px}
+.pbar i{display:block;height:100%;background:var(--accent)}
+.pdetail{white-space:pre-wrap;font-size:14px;background:#fbfcfe;padding:10px;border-radius:8px}
+tr.prow{cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .box{background:#fff;border-radius:14px;max-width:560px;width:100%;padding:22px}
+.modal h2{margin-top:0}
+.warn{color:var(--bad);font-weight:700}
+.scorebig{font-size:30px;font-weight:800}
+details.passageBox{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fbfcfe;margin-bottom:12px}
+details.passageBox summary{font-weight:700;cursor:pointer;min-height:32px}
+@media (max-width:900px){.split{grid-template-columns:1fr}.passage{position:static;max-height:none}}
+@media (max-width:640px){
+ .rail{flex-basis:56px;padding:6px}
+ .rail button{padding:10px 2px;text-align:center}
+ .rail .lbl{display:none}
+ .rail .cnt{float:none;display:block;font-size:11px}
+ body{font-size:16px}
+ header h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Mock 3rd Monthly Test — L7~L9（加強版）</h1>
+ <p id="subtitle"></p>
+ <p id="listening-note"></p>
+</header>
+<div class="wrap">
+ <div class="card" id="auth-card">
+  <div class="row">
+   <strong>Google 登入</strong>
+   <span id="auth-status" class="note">尚未登入。自己練習可不登入；教室模式與進度同步需要登入。</span>
+   <button id="login-btn" type="button">用 Google 登入</button>
+   <button id="logout-btn" type="button" class="secondary hidden">登出</button>
+  </div>
+  <div id="progress-sync-note" class="note"></div>
+  <div id="fb-error" class="error"></div>
+ </div>
+
+ <div class="card" id="setup-card">
+  <div class="row">
+   <label>班級 <input id="stu-class" size="8" placeholder="高一丁"></label>
+   <label>座號 <input id="stu-seat" size="5" inputmode="numeric" placeholder="1"></label>
+   <label>姓名 <input id="stu-name" size="12" placeholder="姓名"></label>
+  </div>
+  <hr>
+  <div class="row">
+   <strong>自己練習</strong><span class="note">可重複作答，交卷後看解析。</span>
+   <button id="solo-btn" type="button" class="secondary">開始自己練習</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+   <strong>教室模式（學生）</strong>
+   <label>教室代碼 <input id="room-code-input" size="8" style="text-transform:uppercase"></label>
+   <button id="join-btn" type="button">加入教室</button>
+   <span class="note">需先用 Google 登入；每帳號只能交卷一次（老師可開放重交）。</span>
+  </div>
+  <div class="row hidden" id="teacher-row" style="margin-top:10px">
+   <strong>老師模式</strong>
+   <button id="create-room-btn" type="button">建立教室</button>
+   <button id="end-room-btn" type="button" class="secondary hidden">結束教室</button>
+   <button id="progress-btn" type="button" class="secondary">學生進度</button>
+   <button id="history-btn" type="button" class="secondary">歷史教室</button>
+   <span id="teacher-room-info" class="note"></span>
+  </div>
+  <div id="mode-status" class="okmsg"></div>
+ </div>
+
+ <div class="card hidden" id="teacher-card">
+  <h2 style="margin-top:0">老師教室</h2>
+  <div id="teacher-room-line" class="note"></div>
+  <div class="row" style="margin:10px 0">
+   <button id="export-room-csv-btn" type="button" class="secondary">匯出本教室 CSV</button>
+   <span class="note">含班級／座號／姓名、總分 /80、換算 /100、各部分分數、錯題、翻譯原文（H 為參考分，教師可複核）。</span>
+  </div>
+  <div style="overflow:auto"><table id="room-table"></table></div>
+ </div>
+
+ <div class="card hidden" id="progress-card">
+  <h2 style="margin-top:0">學生進度（MT3 Mock L7–L9）</h2>
+  <div class="row">
+   <span>人數 <b id="pstat-count">0</b></span>
+   <span>平均完成率 <b id="pstat-avg">—</b></span>
+   <span>已交卷 <b id="pstat-submitted">0</b></span>
+   <span>作答中 <b id="pstat-working">0</b></span>
+  </div>
+  <div class="row" style="margin:10px 0">
+   <select id="progress-class"><option value="">全部班級</option></select>
+   <input id="progress-search" placeholder="搜尋姓名／座號／Email">
+   <select id="progress-sort">
+    <option value="active">最後活動</option><option value="seat">班級座號</option>
+    <option value="pctAsc">完成率低→高</option><option value="pctDesc">完成率高→低</option>
+    <option value="scoreDesc">目前分數高→低</option>
+   </select>
+   <button id="export-progress-csv-btn" type="button" class="secondary">匯出進度 CSV</button>
+   <span id="progress-status" class="note"></span>
+  </div>
+  <div id="progress-error" class="error"></div>
+  <div id="progress-empty" class="note">目前還沒有學生同步進度（學生需登入 Google 並開始作答）。</div>
+  <div style="overflow:auto" id="progress-table"></div>
+ </div>
+
+ <div class="card hidden" id="history-card">
+  <h2 style="margin-top:0">歷史教室（MT3 Mock）</h2>
+  <div id="history-list" class="note">載入中…</div>
+  <div id="history-detail"></div>
+ </div>
+
+ <div class="card hidden" id="my-history-card">
+  <h2 style="margin-top:0">我的成績紀錄</h2>
+  <div id="my-history" class="note"></div>
+ </div>
+
+ <div class="layout hidden" id="quiz-layout">
+  <nav class="rail" id="rail" aria-label="Parts"></nav>
+  <div class="main">
+   <div class="card">
+    <p class="progressline" id="part-progress"></p>
+    <h2 id="section-title" style="margin:0 0 4px"></h2>
+    <p class="note" id="section-instruction" style="margin:0"></p>
+    <p class="note" id="answered-line"></p>
+    <div id="section-body"></div>
+    <div id="next-wrap" style="margin-top:16px"></div>
+    <div class="row" style="margin-top:14px">
+     <button id="submit-btn" type="button">交卷 Submit</button>
+     <button id="retry-btn" type="button" class="secondary hidden">再練一次（自己練習）</button>
+     <span class="note" id="submit-note"></span>
+    </div>
+   </div>
+   <div class="card hidden" id="result-card"></div>
+  </div>
+ </div>
+</div>
+
+<div class="modal hidden" id="confirm-modal" role="dialog" aria-modal="true">
+ <div class="box">
+  <h2 id="confirm-title">確定交卷？</h2>
+  <div id="confirm-body"></div>
+  <div class="row" style="margin-top:16px">
+   <button id="confirm-continue" type="button">繼續作答</button>
+   <button id="confirm-submit" type="button" class="secondary">確定交卷</button>
+  </div>
+ </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyA8UwMOBJ0Auk1aMgc48YoSZzbx_QjkE5Q",
+    authDomain: "lesson-8-ban-doh-digital-quiz.firebaseapp.com",
+    projectId: "lesson-8-ban-doh-digital-quiz",
+    storageBucket: "lesson-8-ban-doh-digital-quiz.firebasestorage.app",
+    messagingSenderId: "445498524782",
+    appId: "1:445498524782:web:714a8273d741e6a3a7927f",
+    measurementId: "G-R9ML0TMW90"
+  };
+var TEACHER_EMAIL = 'juno@cmsh.cyc.edu.tw';
+var PROGRESS_FIELD = 'mt3Mock';
+var QUIZ_ID = 'mt3-mock-l7-9';
+var DATA = {"quizId": "mt3-mock-l7-9", "title": "Mock 3rd Monthly Test — L7~L9（加強版）", "subtitle": "Concordia Middle School English – Senior 1 甲~庚（高一英文）｜LT B2 L7~L9 + R3、RIU U49, 04, 10, 22｜學測字彙王 Level 3 U28–31、SC: Dec. (★、★★)", "totalPoints": 80, "listeningNote": "本卷為模擬試題：聽力 20% 另行施測，本卷共 80 分（顯示時另換算為 /100）。", "sections": [{"id": "A", "title": "A. Vocabulary", "points": 15, "instruction": "Choose the best answer to complete each sentence. 每題 1 分。", "questions": [{"id": "A1", "num": "1", "type": "mc", "stem": "With hundreds of online tutorials, dozens of tools, and countless techniques to learn, starting a new hobby can feel so ______ that many people give up before they even begin.", "options": {"A": "insignificant", "B": "impressive", "C": "overwhelming", "D": "manageable"}, "answer": "C", "points": 1, "explain": "overwhelming「令人不知所措的」。教學、工具、技巧多到讓人還沒開始就放棄；manageable（可應付的）意思相反。", "source": "SC Unit 10"}, {"id": "A2", "num": "2", "type": "mc", "stem": "Every New Year’s Eve, fireworks and thousands of LED lights ______ the night sky above Taipei 101 as crowds count down to midnight.", "options": {"A": "illuminate", "B": "darken", "C": "conceal", "D": "blind"}, "answer": "A", "points": 1, "explain": "illuminate「照亮」。煙火與燈光照亮夜空；darken／conceal 意思相反。", "source": "SC Unit 2"}, {"id": "A3", "num": "3", "type": "mc", "stem": "Before you regift something, remove the old gift tag and make sure the new ______ is not the person who gave it to you in the first place.", "options": {"A": "sender", "B": "donor", "C": "host", "D": "recipient"}, "answer": "D", "points": 1, "explain": "recipient「收受者」。轉送禮物時，確認新的收禮人不是原本送禮的人；sender／donor 都是送出的一方。", "source": "SC Unit 1"}, {"id": "A4", "num": "4", "type": "mc", "stem": "In many Asian cultures, the color red is believed to ______ good luck, which is why it appears everywhere during Lunar New Year.", "options": {"A": "predict", "B": "symbolize", "C": "require", "D": "resemble"}, "answer": "B", "points": 1, "explain": "symbolize「象徵」。紅色象徵好運。", "source": "SC Unit 14"}, {"id": "A5", "num": "5", "type": "mc", "stem": "After the typhoon destroyed their farms, many families in the village faced great ______, but volunteers from all over Taiwan came to help them rebuild.", "options": {"A": "hardship", "B": "prosperity", "C": "relief", "D": "abundance"}, "answer": "A", "points": 1, "explain": "hardship「困苦」。face great hardship「面臨極大困境」；其餘三個都帶正面意思，與農場被摧毀的情境相反。", "source": "SC Unit 14"}, {"id": "A6", "num": "6", "type": "mc", "stem": "The wildlife photographer gained over a million ______ on Instagram after posting a video of a mother bear teaching her cubs to fish. Now, companies pay her to promote their outdoor products.", "options": {"A": "critics", "B": "sponsors", "C": "competitors", "D": "followers"}, "answer": "D", "points": 1, "explain": "follower「追蹤者；粉絲」。影片爆紅後獲得百萬追蹤者，公司才付費請她宣傳。", "source": "字彙王 U29"}, {"id": "A7", "num": "7", "type": "mc", "stem": "Hackers broke into the online game company’s ______ and stole the personal information of millions of players. The company has asked all users to change their passwords immediately.", "options": {"A": "hardware", "B": "database", "C": "device", "D": "battery"}, "answer": "B", "points": 1, "explain": "database「資料庫」。駭客入侵資料庫竊取個資；hardware／device／battery 是硬體設備，偷不到個資。", "source": "字彙王 U31"}, {"id": "A8", "num": "8", "type": "mc", "stem": "Almost all international internet traffic travels through undersea ______ laid across the ocean floor. When one of them is cut by a ship’s anchor, millions of people may suddenly lose their connection.", "options": {"A": "pipelines", "B": "tunnels", "C": "cables", "D": "bridges"}, "answer": "C", "points": 1, "explain": "cable「纜線」。undersea cables「海底電纜」傳輸網路流量；pipelines 輸送的是油氣等，不是 internet traffic。", "source": "字彙王 U28"}, {"id": "A9", "num": "9", "type": "mc", "stem": "Scientists warn that ______ gases such as carbon dioxide trap heat in the atmosphere. As a result, global temperatures keep rising, and extreme weather is becoming more common.", "options": {"A": "greenhouse", "B": "oxygen", "C": "nitrogen", "D": "hydrogen"}, "answer": "A", "points": 1, "explain": "greenhouse gas「溫室氣體」。二氧化碳屬於溫室氣體，不是氧氣、氮氣或氫氣。", "source": "字彙王 U29"}, {"id": "A10", "num": "10", "type": "mc", "stem": "The ______ cat is one of Taiwan’s most endangered wild animals. Since many of them are killed by cars every year, Miaoli County has built special tunnels to help them cross roads safely.", "options": {"A": "panda", "B": "otter", "C": "pangolin", "D": "leopard"}, "answer": "D", "points": 1, "explain": "leopard cat「石虎」。苗栗為石虎設置生態廊道；panda／otter／pangolin 雖也是受關注的動物，但沒有 panda cat 等說法。", "source": "字彙王 U30"}, {"id": "A11", "num": "11", "type": "mc", "stem": "Swimmers were warned not to touch the jellyfish that had washed up on the beach. Even dead ones can still ______ people and leave painful red marks on the skin.", "options": {"A": "bite", "B": "pinch", "C": "sting", "D": "scratch"}, "answer": "C", "points": 1, "explain": "sting「螫」。水母即使死了仍會螫人；水母沒有牙齒或爪子，不能 bite／scratch。", "source": "字彙王 U28"}, {"id": "A12", "num": "12", "type": "mc", "stem": "As young people move to big cities for work, more and more houses in rural villages are left ______. Some local governments are now turning these empty homes into guesthouses for tourists.", "options": {"A": "occupied", "B": "vacant", "C": "crowded", "D": "furnished"}, "answer": "B", "points": 1, "explain": "vacant「空著的」。後句 these empty homes 為同義線索；occupied／crowded 意思相反，furnished 指有家具、與 empty 矛盾。", "source": "字彙王 U29"}, {"id": "A13", "num": "13", "type": "mc", "stem": "Many adults have ______ memories of trading Pokémon cards with classmates after school. That is why new Pokémon games are popular with people of all ages.", "options": {"A": "fond", "B": "painful", "C": "recent", "D": "formal"}, "answer": "A", "points": 1, "explain": "fond memories「美好的回憶」。因此新遊戲受各年齡層歡迎；painful 與此矛盾，recent 與「成人回憶學生時代」矛盾。", "source": "字彙王 U31"}, {"id": "A14", "num": "14", "type": "mc", "stem": "Thanks to online shopping platforms, buyers in Taiwan can easily order products from ______ sellers. However, they may have to pay extra taxes and wait weeks for their packages.", "options": {"A": "local", "B": "domestic", "C": "nearby", "D": "overseas"}, "answer": "D", "points": 1, "explain": "overseas「海外的」。向海外賣家訂購、須付稅並等候數週；local／domestic／nearby 都指國內或附近，不需付進口稅。", "source": "字彙王 U30"}, {"id": "A15", "num": "15", "type": "mc", "stem": "To make sure that arrests are handled fairly, police officers in many cities are now ______ with body cameras that record everything they see and hear.", "options": {"A": "dressed", "B": "armed", "C": "familiar", "D": "satisfied"}, "answer": "B", "points": 1, "explain": "be armed with「配備…」。員警配備密錄器；familiar with 是「熟悉」，satisfied with 是「對…滿意」，都不合。", "source": "字彙王 U28"}]}, {"id": "B", "title": "B. Cloze", "points": 8, "instruction": "Read the passage and choose the best answer for each blank. 每題 1 分。", "passageTitle": "The Story behind Braille", "passage": ["Every time you press an elevator button, you may notice tiny raised dots beside the numbers. These dots are braille, a writing system that allows blind people to read with their fingertips. Braille has been in for nearly two hundred years, and like “sandwich” and “boycott,” its name is an eponym: it comes from its inventor, Louis Braille.", "Louis was born in a small town near Paris in 1809. When he was three, he hurt one of his eyes with a sharp tool in his father’s workshop, and by the age of five, he was completely blind. At ten, he won a place at a school for blind children in Paris, where he learned about “night writing,” a code of raised dots created by an army captain so that soldiers could read messages in the dark. The code used up to twelve dots for each sound, so each symbol was too big for a fingertip in one touch. Louis the system again and again, and by the age of fifteen, he had created a simpler version with only six dots. that he often worked on his code late at night, after his classmates had gone to bed.", "Sadly, Louis did not live to see his invention succeed. He died in 1852, two years before his school officially adopted it. Over time, however, braille became, and today it is used for almost every major language in the world.", "In the digital, some people wonder whether braille is still needed. After all, phones can now read text aloud. Yet advanced technology becomes, many blind users say that reading with their fingers helps them spell and understand words better. Braille is also used to medicine boxes, so that blind people can take the right medicine safely."], "questions": [{"id": "B16", "num": "16", "type": "mc", "stem": "Braille has been in ______ for nearly two hundred years.", "options": {"A": "usage", "B": "existence", "C": "version", "D": "fashion"}, "answer": "B", "points": 1, "explain": "be in existence「存在」；usage 是名詞「用法」，慣用語是 in use，不是 in usage。", "source": "L9"}, {"id": "B17", "num": "17", "type": "mc", "stem": "…each symbol was too big for a fingertip ______ in one touch.", "options": {"A": "to feel", "B": "feeling", "C": "felt", "D": "feels"}, "answer": "A", "points": 1, "explain": "too + adj. + for + O + to VR「太…而無法…」。", "source": "L9 句型 3"}, {"id": "B18", "num": "18", "type": "mc", "stem": "Louis ______ the system again and again, and by the age of fifteen, he had created a simpler version with only six dots.", "options": {"A": "invented", "B": "described", "C": "abandoned", "D": "modified"}, "answer": "D", "points": 1, "explain": "modify「修改」：一再修改夜間文字系統，才做出六點的簡化版；abandoned（放棄）與後文矛盾。", "source": "L9"}, {"id": "B19", "num": "19", "type": "mc", "stem": "______ that he often worked on his code late at night, after his classmates had gone to bed.", "options": {"A": "It believes", "B": "It has believed", "C": "It is believed", "D": "It was believing"}, "answer": "C", "points": 1, "explain": "It is believed that + S + V「一般認為…」，虛主詞 It ＋ 被動。", "source": "L9 句型 1"}, {"id": "B20", "num": "20", "type": "mc", "stem": "Over time, however, braille became ______, and today it is used for almost every major language in the world.", "options": {"A": "rare", "B": "widespread", "C": "constant", "D": "temporary"}, "answer": "B", "points": 1, "explain": "become widespread「變得普及」，與後文「幾乎各主要語言都使用」呼應；rare／temporary 意思相反。", "source": "L9"}, {"id": "B21", "num": "21", "type": "mc", "stem": "In the digital ______, some people wonder whether braille is still needed.", "options": {"A": "age", "B": "market", "C": "software", "D": "range"}, "answer": "A", "points": 1, "explain": "in the digital age「在數位時代」。", "source": "L9"}, {"id": "B22", "num": "22", "type": "mc", "stem": "Yet ______ advanced technology becomes, many blind users say that reading with their fingers helps them spell and understand words better.", "options": {"A": "no matter what", "B": "even though", "C": "as if", "D": "no matter how"}, "answer": "D", "points": 1, "explain": "No matter how + adj. + S + V「無論多麼…」；how 後緊接 advanced。", "source": "L9 句型 2"}, {"id": "B23", "num": "23", "type": "mc", "stem": "Braille is also used to ______ medicine boxes, so that blind people can take the right medicine safely.", "options": {"A": "labeling", "B": "labeled", "C": "label", "D": "labels"}, "answer": "C", "points": 1, "explain": "S（物）+ be used to + VR「被用來…」→ label。", "source": "L9 句型 5"}]}, {"id": "C", "title": "C. Fill-in", "points": 8, "instruction": "Choose the best word from (A) to (BC) for each blank. Two words will NOT be used. 從選項中選出最適當者，有兩個選項用不到。每題 1 分。", "passageTitle": "A Night Market without Scooters", "passage": ["For years, Wenhua Road Night Market in Chiayi had a problem: it was crowded not only with people but also with scooters. Visitors often had to squeeze between food stalls and noisy, breathing in exhaust fumes while waiting for their snacks. Last October, the city government a new plan to change this. Every weekend from 6 p.m. to midnight, the street would be closed to traffic and open only to.", "At first, some vendors worried that fewer customers would come. To their surprise, the opposite happened. Families could now walk side by side, and parents no longer had to hold their children’s hands tightly every few steps. Soon, visitors were posting photos online, and even tourists from Japan and Korea came to see what the fuss was about.", "The organizers also for long tables and chairs to be set up in the middle of the road, so that people could sit down and enjoy their food like guests at a ban-doh. To cut down on waste, vendors were asked to serve food in washable bowls with metal instead of plastic ones, and a team of volunteers washed them all night.", "For many foreign visitors, the night market offers a taste of Taiwanese life that cannot be found in fancy restaurants. “I had been about stinky tofu for years, so tonight I finally gave it a try,” said Lukas, an exchange student from Germany. “It smells terrible, but it tastes amazing!”"], "wordBank": [{"label": "A", "word": "launched"}, {"label": "B", "word": "authentic"}, {"label": "C", "word": "vehicles"}, {"label": "D", "word": "pedestrians"}, {"label": "E", "word": "utensils"}, {"label": "AB", "word": "curious"}, {"label": "AC", "word": "arranged"}, {"label": "AD", "word": "sidewalks"}, {"label": "AE", "word": "numerous"}, {"label": "BC", "word": "gathered"}], "questions": [{"id": "C24", "num": "24", "type": "wordbank", "stem": "Visitors often had to squeeze between food stalls and noisy ______ …", "answer": "C", "points": 1, "explain": "vehicles「車輛」：between food stalls and noisy ___ → 複數名詞；sidewalks 不會 noisy、也不會噴廢氣。", "source": "L8"}, {"id": "C25", "num": "25", "type": "wordbank", "stem": "Last October, the city government ______ a new plan to change this.", "answer": "A", "points": 1, "explain": "launched：Last October → 過去式；launch a plan「推出計畫」。gathered a plan 不通。", "source": "L7"}, {"id": "C26", "num": "26", "type": "wordbank", "stem": "…the street would be closed to traffic and open only to ______.", "answer": "D", "points": 1, "explain": "pedestrians「行人」：closed to traffic and open only to ___。", "source": "L8"}, {"id": "C27", "num": "27", "type": "wordbank", "stem": "Soon, ______ visitors were posting photos online …", "answer": "AE", "points": 1, "explain": "numerous「許多的」：___ + 複數名詞 visitors。", "source": "L7"}, {"id": "C28", "num": "28", "type": "wordbank", "stem": "The organizers also ______ for long tables and chairs to be set up in the middle of the road …", "answer": "AC", "points": 1, "explain": "arranged：arrange for + N + to VR「安排…」，過去式 arranged。", "source": "L8"}, {"id": "C29", "num": "29", "type": "wordbank", "stem": "…vendors were asked to serve food in washable bowls with metal ______ instead of plastic ones …", "answer": "E", "points": 1, "explain": "utensils「餐具」：metal ___ instead of plastic ones。", "source": "L8"}, {"id": "C30", "num": "30", "type": "wordbank", "stem": "…the night market offers a taste of ______ Taiwanese life that cannot be found in fancy restaurants.", "answer": "B", "points": 1, "explain": "authentic「道地的」：a taste of ___ Taiwanese life。", "source": "L8"}, {"id": "C31", "num": "31", "type": "wordbank", "stem": "“I had been ______ about stinky tofu for years, so tonight I finally gave it a try,” …", "answer": "AB", "points": 1, "explain": "curious：be curious about「對…好奇」。", "source": "L8"}]}, {"id": "D", "title": "D. Discourse Structure", "points": 4, "instruction": "Four sentences have been removed from the passage. Choose the best sentence from (A) to (E) for each blank. One option will NOT be used. 每題 1 分。", "passageTitle": "Did the Austronesian Story Begin in Taiwan?", "passage": ["Look at a map of the Pacific and Indian Oceans, and you will see thousands of islands stretching from Madagascar in the west to Easter Island in the east. Although they are separated by huge distances, the people on most of these islands speak languages from the same family, known as Austronesian. More than 1,200 Austronesian languages are spoken today by about 400 million people. ", "Language provides the first piece of evidence. Linguists divide the Austronesian family into ten main branches, and nine of them are found only among Taiwan’s indigenous peoples, such as the Amis, Atayal, and Paiwan. Because a language family usually shows the most variety near its birthplace, this pattern points strongly to Taiwan.", " The paper mulberry was carried by early sailors on their long voyages, and Pacific islanders later beat its bark into a kind of cloth called tapa. Since the tree cannot easily spread across the ocean by itself, people must have brought it with them. When scientists compared the DNA of paper mulberry trees across the Pacific, they traced many of them back to southern Taiwan.", "Today, Taiwan’s indigenous communities are working hard to keep these connections alive. On Orchid Island, for example, Tao craftsmen still build traditional wooden canoes by hand without using a single nail, and paddle them out to sea during the flying fish season. "], "questions": [{"id": "D32", "num": "32", "type": "mc", "stem": "（第一段末）", "options": {"A": "Surprisingly, a common tree offers another important clue.", "B": "Amazingly, many experts believe that this huge family began on a much smaller island: Taiwan.", "C": "Such skills remind us that the people who first sailed out from Taiwan were among the greatest explorers in history.", "D": "In fact, the remaining branch is spoken only in Taiwan, while the other nine branches spread across the Pacific.", "E": "In comparison, all the languages spoken from the Philippines to Hawaii belong to just one remaining branch."}, "answer": "B", "points": 1, "explain": "第一段介紹南島語族分布之廣，(B) 以 this huge family 承接並帶出「起源於臺灣」的主旨，引出後文證據。", "source": "RIU U4 改寫"}, {"id": "D33", "num": "33", "type": "mc", "stem": "（第二段中）", "options": {"A": "Surprisingly, a common tree offers another important clue.", "B": "Amazingly, many experts believe that this huge family began on a much smaller island: Taiwan.", "C": "Such skills remind us that the people who first sailed out from Taiwan were among the greatest explorers in history.", "D": "In fact, the remaining branch is spoken only in Taiwan, while the other nine branches spread across the Pacific.", "E": "In comparison, all the languages spoken from the Philippines to Hawaii belong to just one remaining branch."}, "answer": "E", "points": 1, "explain": "前句「十大分支中九支只在臺灣」，(E) In comparison 對比「菲律賓到夏威夷只屬於一支」，後句 this pattern 即指此分布。(D) 把九支與一支的位置寫反了，與前句矛盾。", "source": "RIU U4 改寫"}, {"id": "D34", "num": "34", "type": "mc", "stem": "（第三段首）", "options": {"A": "Surprisingly, a common tree offers another important clue.", "B": "Amazingly, many experts believe that this huge family began on a much smaller island: Taiwan.", "C": "Such skills remind us that the people who first sailed out from Taiwan were among the greatest explorers in history.", "D": "In fact, the remaining branch is spoken only in Taiwan, while the other nine branches spread across the Pacific.", "E": "In comparison, all the languages spoken from the Philippines to Hawaii belong to just one remaining branch."}, "answer": "A", "points": 1, "explain": "第三段談構樹，(A) another important clue 呼應第二段 the first piece of evidence，為本段主題句。", "source": "RIU U4 改寫"}, {"id": "D35", "num": "35", "type": "mc", "stem": "（第四段末）", "options": {"A": "Surprisingly, a common tree offers another important clue.", "B": "Amazingly, many experts believe that this huge family began on a much smaller island: Taiwan.", "C": "Such skills remind us that the people who first sailed out from Taiwan were among the greatest explorers in history.", "D": "In fact, the remaining branch is spoken only in Taiwan, while the other nine branches spread across the Pacific.", "E": "In comparison, all the languages spoken from the Philippines to Hawaii belong to just one remaining branch."}, "answer": "C", "points": 1, "explain": "(C) Such skills 指前句達悟族不用一根釘子造船、划船出海的技術，作為全文結論。", "source": "RIU U4 改寫"}]}, {"id": "E", "title": "E. Reading Comprehension", "points": 20, "instruction": "Read the passages and choose the best answer to each question. 每題 2 分。", "passages": [{"title": "Passage I　More Than a Countdown", "source": "SC Dec. Unit 14 ◆◆ Ringing in History（改寫原創文章）", "paras": ["For most people, New Year’s Eve means parties, fireworks, and a loud countdown to midnight. Over the past century, however, this night has also marked some unforgettable moments in history.", "The most famous New Year’s tradition began in New York City in 1907. The city had banned fireworks, so the organizers of the celebration in Times Square needed a new way to welcome the new year. Their answer was a glowing ball made of iron and wood and covered with 100 light bulbs. At midnight, it was slowly lowered down a pole on the roof of a building, and the crowd below cheered. The idea was borrowed from “time balls,” which had been dropped in harbors since the 1800s so that sailors could set their clocks. Today, more than a billion people around the world watch the ball drop on TV or online.", "Other New Year’s Eves have carried even deeper meaning. In 1989, just weeks after the Berlin Wall fell, huge crowds gathered at the Brandenburg Gate. For the first time in nearly thirty years, people from East and West Berlin could welcome the new year side by side.", "Ten years later, the whole world waited nervously for the year 2000. Many older computers recorded years with only two digits, so experts feared that machines would read “00” as 1900 instead of 2000. Banks, airlines, and power companies spent billions of dollars fixing their systems. When midnight arrived, very few problems occurred, and some people even joked that the “millennium bug” had been a false alarm.", "As these stories show, New Year’s Eve is not just a farewell to the old year. It is also a chance to reflect on how far the world has come."]}, {"title": "Passage II　Ask Amy: Too Scared to Start", "source": "SC Dec. Unit 10 ◆ Create First, Commit Later（改寫原創文章）", "paras": ["Dear Amy,", "I want to try a new hobby, like pottery or making jewelry, but every time I look online, I give up. Beginner kits cost a lot, and there are so many tools and techniques that I don’t know where to start. Is there an easier way? —Stuck in Taichung", "Dear Stuck,", "You are not alone. Many people feel overwhelmed before they even begin. The problem is that we often think we must commit to a hobby—buying all the equipment and promising ourselves to practice every week—before we know whether we will even enjoy it. My advice is simple: create first, commit later.", "Today, DIY studios and workshop cafés can be found in many cities in Taiwan. For a single fee, you get all the materials you need, plus an instructor who shows you each step. In one afternoon, you can paint a mug, make a silver ring, or pour a scented candle. If you hate it, you have lost only a few hours. If you love it, you can sign up for more classes before spending money on your own supplies.", "There is another benefit. When you are focused on shaping clay or threading beads, your mind has little room for worries about tests or messages on your phone. Many people find that working with their hands helps them relax in a way that scrolling through social media never does.", "Finally, don’t expect your first project to be perfect. Your bowl may lean to one side, and your ring may look more like a bent paper clip. That’s fine. The point is not to produce a masterpiece but to find out what makes you curious.", "So this weekend, grab a friend, book a beginner workshop, and give it a try. You may discover a lifelong passion—or at least a funny-looking candle. —Amy"]}, {"title": "Passage III　Christmas in Vancouver: A Visitor’s Guide", "source": "SC Dec. Unit 2 ◆◆ Celebrate the Season in Vancouver, British Columbia（改寫原創文章）", "paras": ["Every December, Vancouver, British Columbia, transforms into a winter wonderland. If you are planning a holiday trip, here are five ways to enjoy the season.", "1. The Peak of Christmas – Grouse Mountain: Known as “Vancouver’s North Pole,” this mountaintop offers sleigh rides, outdoor ice skating, and a chance to meet Santa. On clear days, the view of the snowy forest and the city below is spectacular.", "2. Canyon Lights – Capilano Suspension Bridge Park: Only about 15 minutes from downtown, this park lights up its forest with millions of bulbs. Visitors can walk across a 137-meter suspension bridge high above the river. Not a fan of heights? You can still enjoy the light displays along the forest paths.", "3. Vancouver Christmas Market: Inspired by traditional German holiday markets, this market has dozens of wooden booths selling handmade decorations, hot chocolate, and roasted nuts. It is the perfect place to find gifts for friends back home.", "4. Soar with Santa: Strap into a moving seat in front of a giant screen and “fly” across Canada to the North Pole. Wind, mist, and holiday scents make this indoor ride truly immersive. A great choice on rainy days!", "5. Christmas Ships Parade: On selected evenings, dozens of boats covered in colorful lights sail along the coastline. Bring a warm drink and watch from the shore.", "Tip: Vancouver winters are usually mild but wet, so pack a raincoat and waterproof shoes."]}], "questions": [{"id": "E36", "num": "36", "type": "mc", "stem": "What is the passage mainly about?", "options": {"A": "How a ban on fireworks changed New Year’s Eve celebrations in cities around the world", "B": "How several New Year’s Eves became meaningful moments in history", "C": "Why banks, airlines, and power companies spent billions fixing their computer systems", "D": "How sailors in harbors used time balls to set their clocks before the 1900s"}, "answer": "B", "points": 2, "explain": "首段末句點出主旨：跨年夜也標記了歷史上難忘的時刻，後文舉 1907、1989、1999 三例；其餘選項都只是其中一個例子（以偏概全）。", "source": "主旨題"}, {"id": "E37", "num": "37", "type": "mc", "stem": "According to the passage, why did the organizers in Times Square use a ball in 1907?", "options": {"A": "Fireworks were not allowed in the city at that time.", "B": "The glowing ball could be seen by sailors in the harbor.", "C": "Organizers wanted to copy a New Year’s tradition from Berlin.", "D": "The crowd below preferred a ball to a fireworks show."}, "answer": "A", "points": 2, "explain": "第二段：The city had banned fireworks, so … needed a new way。水手用 time balls 是借用想法的來源，不是使用球的原因。", "source": "細節題"}, {"id": "E38", "num": "38", "type": "mc", "stem": "What can be inferred about the “millennium bug”?", "options": {"A": "It caused only minor problems, so fixing the systems had been unnecessary.", "B": "It was mainly a problem for computers outside banks and airlines.", "C": "It did less harm, partly because systems were fixed in advance.", "D": "It would have caused no problems even if systems had not been fixed."}, "answer": "C", "points": 2, "explain": "各大企業事先花數十億修正系統，午夜時問題極少 → 因事先修正而損害有限；(A)(D)「不修也沒事」文中並未支持。", "source": "推論題"}, {"id": "E39", "num": "39", "type": "mc", "stem": "What is Amy’s main advice to the writer?", "options": {"A": "Commit to practicing every week before you try a beginner workshop.", "B": "Buy your own supplies as soon as you find a workshop you like.", "C": "Choose a workshop where your first project can be a masterpiece.", "D": "Try a hobby in a simple way before investing much time or money."}, "answer": "D", "points": 2, "explain": "create first, commit later：先體驗、再投入時間金錢；(A) 把順序寫反，(B) 太早買器材，(C) 與「第一件作品不必完美」矛盾。", "source": "主旨題"}, {"id": "E40", "num": "40", "type": "mc", "stem": "The word “commit” in paragraph 4 is closest in meaning to", "options": {"A": "promise to give time and effort to", "B": "make a serious mistake in", "C": "decide to stop doing", "D": "pay money in advance for"}, "answer": "A", "points": 2, "explain": "破折號後解釋 commit：買齊器材、承諾每週練習 → 投入、承諾。(B) 是 commit a crime 的用法，與此處不同。", "source": "字義題"}, {"id": "E41", "num": "41", "type": "mc", "stem": "Which of the following is NOT mentioned as an advantage of DIY studios?", "options": {"A": "All the materials are provided.", "B": "An instructor teaches each step.", "C": "Finished works can be sold online.", "D": "You can try before buying supplies."}, "answer": "C", "points": 2, "explain": "文中未提到可在網路販售作品。", "source": "NOT 題"}, {"id": "E42", "num": "42", "type": "mc", "stem": "Why does Amy mention “a bent paper clip”?", "options": {"A": "To encourage readers to make jewelry out of cheap office supplies", "B": "To show that first projects often look imperfect, and that is fine", "C": "To explain why silver rings are especially hard for beginners to make", "D": "To suggest that imperfect first projects should be thrown away"}, "answer": "B", "points": 2, "explain": "以戒指像彎掉的迴紋針，說明第一次作品不完美也沒關係。", "source": "作者意圖題"}, {"id": "E43", "num": "43", "type": "mc", "stem": "Which attraction would be the best choice for a family on a rainy afternoon?", "options": {"A": "The Peak of Christmas", "B": "Canyon Lights", "C": "Soar with Santa", "D": "Christmas Ships Parade"}, "answer": "C", "points": 2, "explain": "Soar with Santa 為室內設施，文中明言 A great choice on rainy days!", "source": "應用題"}, {"id": "E44", "num": "44", "type": "mc", "stem": "According to the guide, what can visitors who are afraid of heights do at Capilano Suspension Bridge Park?", "options": {"A": "Cross the suspension bridge with a guide", "B": "Watch the decorated boats from the shore", "C": "Ride a moving seat in front of a screen", "D": "Enjoy the light displays along the paths"}, "answer": "D", "points": 2, "explain": "Not a fan of heights? You can still enjoy the light displays along the forest paths。(B)(C) 是其他景點的活動。", "source": "細節題"}, {"id": "E45", "num": "45", "type": "mc", "stem": "Which of the following is TRUE according to the guide?", "options": {"A": "The Christmas Market was inspired by markets in Germany.", "B": "The Christmas Ships Parade is held every night in December.", "C": "Canyon Lights is a 15-minute walk from downtown Vancouver.", "D": "Vancouver winters are mild and usually dry."}, "answer": "A", "points": 2, "explain": "Inspired by traditional German holiday markets。(B) 僅 selected evenings；(C) 文中只說約 15 分鐘（未說步行）；(D) 冬季溫和但多雨（wet）。", "source": "是非題"}]}, {"id": "F", "title": "F. Mixed Questions", "points": 7, "instruction": "Read the passage from Review 3 and answer Questions 46–49. 第 46、48 題單選（各 2 分）；第 47 題選出兩個答案（各 1 分，多選一個扣 0.5 分）；第 49 題填一個單詞（1 分）。", "passageTitle": "Living above the Earth—and Beyond", "passage": ["It is well known that astronauts lead a very different life from most people. They live and work around four hundred kilometers above the Earth; this is so high that the gravity is close to zero. Because of this extreme environment, their daily routine is nothing like our own. In fact, it’s out of this world. Astronauts thus have to make modifications and overcome a range of difficulties regarding various daily activities like eating, exercising, and sleeping.", "Despite living under such special conditions, astronauts get hungry just like everyone else. The way they eat, however, is somewhat different due to the extremely low gravity in space, called “microgravity.” Since everything floats, eating utensils all contain magnets to ensure that they remain stuck to the dining table! Powdered condiments, like salt and pepper, would also float around in the cabin and block air vents, or damage on-board computers. To solve this problem, space flavorings are restricted to liquid form.", "Compared with people on earth, astronauts need to exercise more regularly because microgravity also has a major effect on their bodies. Body fluids tend to gather in the upper parts of the body, putting pressure on the eyes and affecting vision. In addition, human bodies weigh almost nothing in space. Muscles, therefore, gradually decrease in size since they aren’t required to support bodies as much as they do on earth. To limit these physical effects and avoid injury, astronauts work out regularly to improve circulation and maintain muscle strength. They typically tie themselves to exercise bikes and treadmills for at least two hours a day, working up a sweat without floating away.", "When it comes to having a lie-down, even the way astronauts sleep requires some special arrangements. Firstly, their sleeping bags must be firmly fixed to the cabin wall. Otherwise, they might float around bumping into one another, or even find themselves waking up in the bathroom! Furthermore, as the ISS travels at 17,100 miles an hour and continues to circle the Earth about sixteen times a day, they hardly ever sleep at “night” and wake up in the “morning.” Instead, they have to ignore the frequent sunrises and sunsets and try to get some rest according to a specific schedule.", "These are just some of the sacrifices space workers have to make to lead lives the rest of us can only imagine. However, there’s no doubt that this genuinely challenging career is also filled with unforgettable experiences."], "questions": [{"id": "F46", "num": "46", "type": "mc", "stem": "Which of the following best describes how the passage is organized? (2%)", "options": {"A": "It describes eating, exercising, and sleeping in order from the easiest to the hardest.", "B": "It compares life on the space station with life on Earth and decides which is better.", "C": "It introduces astronauts’ unusual lifestyle, explains three daily activities, and ends with a reflection.", "D": "It lists several problems of space travel and argues that future missions should be stopped."}, "answer": "C", "points": 2, "explain": "首段引言與主旨句，第二至四段依序說明飲食、運動、睡眠，末段總結感想；文中沒有依難易排序，也沒有主張停止任務。", "source": ""}, {"id": "F47", "num": "47", "type": "multi", "stem": "According to the passage, which TWO problems could powdered condiments cause in space? (2%)", "options": {"A": "They could float into astronauts’ eyes and affect their vision.", "B": "They could block the air vents in the cabin.", "C": "They could stick to the magnets in eating utensils.", "D": "They could gather in the upper parts of astronauts’ bodies.", "E": "They could damage the computers on board.", "F": "They could make eating utensils float away from the table."}, "answer": ["B", "E"], "points": 2, "explain": "第二段：would also float around in the cabin and block air vents, or damage on-board computers。影響視力與體液聚集是微重力對身體的影響，不是粉末調味料造成的；磁鐵正是為了讓餐具不飄走。每個答案 1 分，多選一個扣 0.5 分（最低 0 分）。", "source": ""}, {"id": "F48", "num": "48", "type": "mc", "stem": "Why does the writer mention that astronauts might “find themselves waking up in the bathroom”? (2%)", "options": {"A": "To suggest that astronauts prefer sleeping in the bathroom", "B": "To add humor while explaining why sleeping bags must be fixed to the wall", "C": "To suggest that astronauts often walk in their sleep because of microgravity", "D": "To explain why the ISS circles the Earth about sixteen times a day"}, "answer": "B", "points": 2, "explain": "以幽默例子說明睡袋若不固定會到處飄，呼應前句 sleeping bags must be firmly fixed to the cabin wall。", "source": ""}, {"id": "F49", "num": "49", "type": "fill", "stem": "下列簡短敘述摘記上方文章重點。請從文章中找出一個單詞，填入空格中，並視句型結構需要做適當的字形變化，使句子語意完整、語法正確，並符合全文文意。限填一個單詞（word）。(1%)\nTo keep the cabin and its equipment safe, there is a strict ______ on space flavorings: only liquid ones can be used.", "answer": "restriction", "points": 1, "explain": "restriction：由第二段 restricted to liquid form 變化而來；a strict + 單數名詞 → restriction。", "source": ""}]}, {"id": "G", "title": "G. Spelling", "points": 10, "instruction": "Complete each word with the first and last letters given. Write the WHOLE word. 每題 1 分（大小寫不拘，拼字須完全正確）。", "questions": [{"id": "G1", "num": "G1", "type": "spelling", "stem": "The documentary gave viewers a deep i______t into how wild elephants communicate with one another—something even researchers had not fully understood before.", "answer": "insight", "points": 1, "explain": "insight「洞察；深入了解」（L7）。", "source": "L7"}, {"id": "G2", "num": "G2", "type": "spelling", "stem": "Scientists from more than thirty countries attended the climate c______e held in Taipei last week, where they discussed ways to cut carbon emissions.", "answer": "conference", "points": 1, "explain": "conference「會議」（L7）。", "source": "L7"}, {"id": "G3", "num": "G3", "type": "spelling", "stem": "Grandpa’s p______y of life is simple: work hard, stay humble, and always help others, no matter how busy you are.", "answer": "philosophy", "points": 1, "explain": "philosophy「人生哲學」（L7）。", "source": "L7"}, {"id": "G4", "num": "G4", "type": "spelling", "stem": "Nike’s famous s______n “Just Do It” encourages people to take action instead of making excuses.", "answer": "slogan", "points": 1, "explain": "slogan「標語；口號」（L7）。", "source": "L7"}, {"id": "G5", "num": "G5", "type": "spelling", "stem": "Instead of throwing away the l______s from the banquet, the guests packed them into boxes to take home so that no food would go to waste.", "answer": "leftovers", "points": 1, "explain": "leftovers「剩菜」（L8）。", "source": "L8"}, {"id": "G6", "num": "G6", "type": "spelling", "stem": "Before electricity, villagers carried a burning t______h to light their way at night as they walked home through the dark fields.", "answer": "torch", "points": 1, "explain": "torch「火把」（L8）。", "source": "L8"}, {"id": "G7", "num": "G7", "type": "spelling", "stem": "Online games o______y so much of my brother’s free time that he rarely goes outside, even on sunny weekends.", "answer": "occupy", "points": 1, "explain": "occupy「佔據」（L8）。", "source": "L8"}, {"id": "G8", "num": "G8", "type": "spelling", "stem": "The singer refused to r______l the name of her new album until the press conference, keeping her fans guessing for weeks.", "answer": "reveal", "points": 1, "explain": "reveal「透露；揭曉」（L9）。", "source": "L9"}, {"id": "G9", "num": "G9", "type": "spelling", "stem": "The word “paparazzi” is the p______l form of “paparazzo,” which is why it ends with an -i instead of an -o.", "answer": "plural", "points": 1, "explain": "plural「複數的」（L9）。", "source": "L9"}, {"id": "G10", "num": "G10", "type": "spelling", "stem": "Many English words d______e from Latin or Greek, so knowing their roots can help you guess their meanings when you meet them for the first time.", "answer": "derive", "points": 1, "explain": "derive「源自」（L9）。", "source": "L9"}]}, {"id": "H", "title": "H. Translation", "points": 8, "instruction": "Translate the following sentences into English. 每題 4 分。交卷後系統先依關鍵句型與字彙給參考分，教師可複核。", "questions": [{"id": "H1", "num": "H1", "type": "translation", "stem": "一抵達夜市，那些交換學生就迫不及待地品嚐道地的臺灣小吃。", "points": 4, "models": ["Upon arriving at the night market, the exchange students couldn’t wait to taste authentic Taiwanese snacks.", "On arriving at the night market, the exchange students could hardly wait to try authentic Taiwanese street food."], "explain": "句型：L8 句型 2：Upon / On + V-ing…, S + V…；couldn’t wait / could hardly wait to VR「迫不及待」；authentic Taiwanese snacks / street food「道地的臺灣小吃」。", "source": "L8 句型 2"}, {"id": "H2", "num": "H2", "type": "translation", "stem": "除非你願意試試看，否則你永遠不會知道一場 TED 演講能如何拓展你的視野。", "points": 4, "models": ["You will never know how a TED talk can broaden your horizons unless you give it a try.", "Unless you are willing to give it a try, you will never know how a TED talk can broaden your horizons."], "explain": "句型：L7 句型 2：not… unless…；give it a try「試試看」；broaden / expand one’s horizons「拓展視野」。", "source": "L7 句型 2"}]}]};
+
+/* ---------- pure scoring (also used by local tests) ---------- */
+function norm(s){return String(s==null?'':s).trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');}
+function isAnswered(q,a){
+  if(q.type==='multi') return Array.isArray(a)&&a.length>0;
+  return a!=null && String(a).trim()!=='';
+}
+function checkTranslation(q,text){
+  var t=' '+norm(text).replace(/[^a-z0-9' ]/g,' ')+' ';
+  t=t.replace(/\s+/g,' ');
+  function has(re){return re.test(t);}
+  var parts=[],score=0;
+  if(!norm(text)) return {score:0,parts:[{label:'未作答',ok:false,pts:0}]};
+  if(q.id==='H1'){
+    var p1=has(/\b(upon|on) (arriving|reaching|getting to)\b/)||has(/\b(upon|on) arrival\b/);
+    var p2=has(/couldn'?t wait|could not wait|could hardly wait|can'?t wait|could barely wait/);
+    var p3=has(/authentic/)&&has(/taiwanese|taiwan/);
+    var p4=has(/snacks?|street food|food|dishes|cuisine/);
+    parts=[{label:'Upon/On + V-ing（一抵達…）',ok:p1,pts:1.5},
+           {label:'couldn’t wait / could hardly wait（迫不及待）',ok:p2,pts:1.5},
+           {label:'authentic Taiwanese（道地的臺灣…）',ok:p3,pts:0.5},
+           {label:'snacks / street food（小吃）',ok:p4,pts:0.5}];
+  }else{
+    var u=has(/\bunless\b/);
+    var g=has(/give (it|this|that) a try|willing to (try|give)|give .* a try|try it/);
+    var n=has(/never know/);
+    var h=has(/(broaden|expand|widen|open up) (your|one'?s|his|her|their) horizons?|broaden horizons?/);
+    parts=[{label:'unless（除非…否則）',ok:u,pts:1.5},
+           {label:'give it a try / willing to try（願意試試看）',ok:g,pts:1},
+           {label:'never know（永遠不會知道）',ok:n,pts:0.5},
+           {label:'broaden/expand your horizons（拓展視野）',ok:h,pts:1}];
+  }
+  parts.forEach(function(p){if(p.ok)score+=p.pts;});
+  return {score:Math.round(score*2)/2,parts:parts};
+}
+function scoreQuestion(q,a){
+  if(!isAnswered(q,a)) return 0;
+  if(q.type==='mc'||q.type==='wordbank') return a===q.answer?q.points:0;
+  if(q.type==='multi'){
+    var picks=Array.isArray(a)?a:[];
+    var s=0;
+    picks.forEach(function(p){ s += (q.answer.indexOf(p)>=0)?1:-0.5; });
+    return Math.max(0,Math.min(q.points,s));
+  }
+  if(q.type==='fill'||q.type==='spelling') return norm(a)===norm(q.answer)?q.points:0;
+  if(q.type==='translation') return checkTranslation(q,a).score;
+  return 0;
+}
+function allQuestions(){var out=[];DATA.sections.forEach(function(s){s.questions.forEach(function(q){out.push({section:s,q:q});});});return out;}
+function scoreAll(answers){
+  var total=0,answered=0,correctCount=0,sections={},wrong=[];
+  DATA.sections.forEach(function(s){sections[s.id]={score:0,outOf:s.points,answered:0,total:s.questions.length};});
+  allQuestions().forEach(function(x){
+    var a=answers[x.q.id],sc=scoreQuestion(x.q,a);
+    total+=sc;sections[x.section.id].score+=sc;
+    if(isAnswered(x.q,a)){answered++;sections[x.section.id].answered++;}
+    if(sc>=x.q.points)correctCount++;
+    else if(isAnswered(x.q,a))wrong.push(x.q.num);
+  });
+  total=Math.round(total*2)/2;
+  return {total:total,outOf:DATA.totalPoints,scaled:Math.round(total/DATA.totalPoints*100),
+          answered:answered,totalItems:allQuestions().length,correctCount:correctCount,
+          sections:sections,wrong:wrong};
+}
+function correctText(q){
+  if(q.type==='mc')return '('+q.answer+') '+(q.options[q.answer]||'');
+  if(q.type==='wordbank'){
+    var sec=DATA.sections.filter(function(s){return s.id==='C';})[0];
+    var w=sec.wordBank.filter(function(b){return b.label===q.answer;})[0];
+    return '('+q.answer+') '+(w?w.word:'');
+  }
+  if(q.type==='multi')return q.answer.map(function(k){return '('+k+') '+q.options[k];}).join('；');
+  if(q.type==='translation')return (q.models||[]).join(' / ');
+  return q.answer;
+}
+function answerText(q,a){
+  if(!isAnswered(q,a))return '（未作答）';
+  if(q.type==='mc')return '('+a+') '+(q.options[a]||'');
+  if(q.type==='wordbank'){
+    var sec=DATA.sections.filter(function(s){return s.id==='C';})[0];
+    var w=sec.wordBank.filter(function(b){return b.label===a;})[0];
+    return '('+a+') '+(w?w.word:'');
+  }
+  if(q.type==='multi')return a.map(function(k){return '('+k+')';}).join(' ');
+  return String(a);
+}
+if(typeof window!=='undefined'){window.MT3={DATA:DATA,scoreAll:scoreAll,scoreQuestion:scoreQuestion,checkTranslation:checkTranslation,norm:norm};}
+if(typeof document==='undefined')return;
+
+/* ---------- state ---------- */
+var answers={},submitted=false,current=0,mode='solo';
+var db=null,auth=null,currentUser=null,roomCode='',participantId='',roomStatus='';
+var participantsCache=[],unsubs=[],progressRows=[],progressUnsub=null,progressOpenUid=null;
+var attemptStartMs=null,alreadySubmitted=false,submitting=false,joining=false;
+var historyRooms=[],historyDetail=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function isTeacher(u){return !!(u&&u.email&&u.email.toLowerCase()===TEACHER_EMAIL);}
+function identity(){return{cls:$('stu-class').value.trim(),seat:$('stu-seat').value.trim(),name:$('stu-name').value.trim()};}
+function setError(m){$('fb-error').textContent=m||'';}
+function fmtDate(v){try{var d=v&&v.toDate?v.toDate():(v?new Date(v):null);return d?d.toLocaleString('zh-TW'):'';}catch(e){return '';}}
+function fmtScore(n){return (Math.round(n*2)/2).toString().replace(/\.0$/,'');}
+
+$('subtitle').textContent=DATA.subtitle;
+$('listening-note').textContent=DATA.listeningNote+' 本卷為加強版：題目範圍、答案與配分與原卷相同，干擾選項較接近。';
+
+/* ---------- Firebase ---------- */
+try{
+  if(typeof firebase!=='undefined'){
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db=firebase.firestore();auth=firebase.auth();
+    auth.onAuthStateChanged(function(u){
+      currentUser=u;
+      $('auth-status').textContent=u?('已登入：'+(u.displayName||'')+'（'+(u.email||'')+'）'+(isTeacher(u)?' — 老師帳號':'')):'尚未登入。自己練習可不登入；教室模式與進度同步需要登入。';
+      $('login-btn').classList.toggle('hidden',!!u);
+      $('logout-btn').classList.toggle('hidden',!u);
+      $('teacher-row').classList.toggle('hidden',!isTeacher(u));
+      if(!isTeacher(u)){$('progress-card').classList.add('hidden');$('history-card').classList.add('hidden');$('teacher-card').classList.add('hidden');stopProgress();}
+      if(u&&!isTeacher(u)){loadMyHistory();scheduleProgressSync();}
+      if(u&&$('stu-name')&&!$('stu-name').value&&u.displayName)$('stu-name').value=u.displayName;
+    });
+  }else setError('Firebase 載入失敗（可能離線）：自己練習仍可作答，教室模式與同步暫停。');
+}catch(e){setError('Firebase 初始化失敗：'+e.message+'（自己練習仍可作答）');}
+$('login-btn').onclick=function(){
+  if(!auth){setError('Firebase 尚未載入，無法登入。');return;}
+  var p=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(p).catch(function(e){setError('登入失敗：'+e.message);});
+};
+$('logout-btn').onclick=function(){if(auth)auth.signOut();};
+
+/* ---------- rendering ---------- */
+function sectionAnswered(s){return s.questions.filter(function(q){return isAnswered(q,answers[q.id]);}).length;}
+function renderRail(){
+  $('rail').innerHTML=DATA.sections.map(function(s,i){
+    return '<button type="button" data-part="'+i+'" class="'+(i===current?'active':'')+'">'+s.id+
+      '<span class="lbl"> '+esc(s.title.replace(/^[A-H]\.\s*/,''))+'</span>'+
+      '<span class="cnt">'+sectionAnswered(s)+'/'+s.questions.length+'</span></button>';
+  }).join('');
+  Array.prototype.forEach.call($('rail').querySelectorAll('button'),function(b){
+    b.onclick=function(){current=parseInt(b.getAttribute('data-part'),10);renderSection();window.scrollTo({top:0,behavior:'smooth'});};
+  });
+}
+function passageHTML(s){
+  var h='';
+  if(s.wordBank)h+='<div class="bank">'+s.wordBank.map(function(b){return '<span>('+b.label+') '+esc(b.word)+'</span>';}).join('')+'</div>';
+  if(s.passage)h+='<h3>'+esc(s.passageTitle||'')+'</h3>'+s.passage.map(function(p){return '<p>'+esc(p)+'</p>';}).join('');
+  if(s.passages)s.passages.forEach(function(p){
+    h+='<h3>'+esc(p.title)+'</h3>'+p.paras.map(function(x){return '<p>'+esc(x)+'</p>';}).join('');
+  });
+  return h;
+}
+function questionHTML(s,q){
+  var a=answers[q.id],h='<div class="q" id="q-'+q.id+'"><div class="stem">'+esc(q.num)+'. '+esc(q.stem)+
+    ' <span class="pts">（'+q.points+' 分）</span></div>';
+  var dis=submitted?' disabled':'';
+  if(q.type==='mc'||q.type==='multi'){
+    Object.keys(q.options).forEach(function(k){
+      var sel=q.type==='multi'?(Array.isArray(a)&&a.indexOf(k)>=0):a===k;
+      var cls='opt'+(sel?' sel':'');
+      if(submitted){
+        var isAns=q.type==='multi'?q.answer.indexOf(k)>=0:q.answer===k;
+        if(isAns)cls+=' correct';else if(sel)cls+=' wrong';
+      }
+      h+='<label class="'+cls+'"><input type="'+(q.type==='multi'?'checkbox':'radio')+'" name="'+q.id+'" value="'+k+'"'+(sel?' checked':'')+dis+'>('+k+') '+esc(q.options[k])+'</label>';
+    });
+    if(q.type==='multi')h+='<div class="note">請選出兩個答案；多選一個扣 0.5 分（最低 0 分）。</div>';
+  }else if(q.type==='wordbank'){
+    h+='<select data-qid="'+q.id+'"'+dis+' aria-label="Q'+q.num+'"><option value="">— 選擇 —</option>'+
+      s.wordBank.map(function(b){return '<option value="'+b.label+'"'+(a===b.label?' selected':'')+'>('+b.label+') '+esc(b.word)+'</option>';}).join('')+'</select>';
+  }else if(q.type==='translation'){
+    h+='<textarea data-qid="'+q.id+'" rows="3" style="width:100%" placeholder="Write your English sentence here."'+dis+'>'+esc(a||'')+'</textarea>';
+  }else{
+    h+='<input data-qid="'+q.id+'" style="width:min(420px,100%)" autocomplete="off" placeholder="'+(q.type==='spelling'?'Write the WHOLE word':'One word only')+'" value="'+esc(a||'')+'"'+dis+'>';
+  }
+  if(submitted){
+    var sc=scoreQuestion(q,a),full=sc>=q.points;
+    h+='<div class="review"><span class="'+(full?'good':'bad')+'">'+(full?'✓ 答對':'✗ '+(isAnswered(q,a)?'未全對':'未作答'))+
+       '（'+fmtScore(sc)+' / '+q.points+' 分）</span><br>你的答案：'+esc(answerText(q,a))+
+       '<br>正確答案：'+esc(correctText(q));
+    if(q.type==='translation'){
+      var chk=checkTranslation(q,a||'');
+      h+='<br><b>H 參考分（關鍵要素自動檢查），教師可複核。</b><br>'+
+        chk.parts.map(function(p){return (p.ok?'✓ ':'✗ ')+esc(p.label)+'（'+p.pts+' 分）';}).join('<br>');
+    }
+    if(q.explain)h+='<br><span class="note">'+esc(q.explain)+(q.source?'（'+esc(q.source)+'）':'')+'</span>';
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function renderSection(){
+  var s=DATA.sections[current],sc=scoreAll(answers);
+  $('quiz-layout').classList.remove('hidden');
+  $('part-progress').textContent='第 '+(current+1)+' / '+DATA.sections.length+' 部分（Part '+s.id+'）';
+  $('section-title').textContent=s.title+'（'+s.points+' 分）';
+  $('section-instruction').textContent=s.instruction;
+  $('answered-line').textContent='已作答 '+sc.answered+' / '+sc.totalItems+' 題'+(submitted?'（已交卷）':'');
+  var qs=s.questions.map(function(q){return questionHTML(s,q);}).join('');
+  var pass=passageHTML(s);
+  if(pass){
+    var narrow=window.innerWidth<901;
+    if(narrow){
+      $('section-body').innerHTML='<details class="passageBox" open><summary>文章（點此收合／展開）</summary>'+pass+'</details>'+qs;
+    }else{
+      $('section-body').innerHTML='<div class="split"><div class="passage">'+pass+'</div><div>'+qs+'</div></div>';
+    }
+  }else $('section-body').innerHTML=qs;
+  bindInputs(s);
+  if(current<DATA.sections.length-1){
+    $('next-wrap').innerHTML='<button type="button" class="orange" id="next-btn">下一部分 ▶ Next part（'+DATA.sections[current+1].id+'）</button>';
+    $('next-btn').onclick=function(){current++;renderSection();window.scrollTo({top:0,behavior:'smooth'});};
+  }else{
+    $('next-wrap').innerHTML='<p class="warn">這是最後一部分（Part H）。檢查完所有部分後，再按下方「交卷」。</p>';
+  }
+  $('submit-btn').disabled=submitted;
+  $('retry-btn').classList.toggle('hidden',!(submitted&&mode==='solo'));
+  renderRail();
+}
+function bindInputs(s){
+  s.questions.forEach(function(q){
+    var box=$('q-'+q.id);if(!box)return;
+    Array.prototype.forEach.call(box.querySelectorAll('input[type=radio]'),function(r){
+      r.onchange=function(){answers[q.id]=r.value;afterChange();};
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('input[type=checkbox]'),function(c){
+      c.onchange=function(){
+        var cur=Array.isArray(answers[q.id])?answers[q.id].slice():[];
+        if(c.checked){if(cur.indexOf(c.value)<0)cur.push(c.value);}
+        else cur=cur.filter(function(x){return x!==c.value;});
+        answers[q.id]=cur;afterChange();
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('select[data-qid],input[data-qid],textarea[data-qid]'),function(el){
+      el.oninput=el.onchange=function(){answers[q.id]=el.value;afterChange(false);};
+    });
+  });
+}
+function afterChange(rerender){
+  if(rerender!==false)renderSection();
+  else{var sc=scoreAll(answers);$('answered-line').textContent='已作答 '+sc.answered+' / '+sc.totalItems+' 題';renderRail();}
+  scheduleProgressSync();syncParticipantSoon();
+}
+
+/* ---------- modes ---------- */
+function startAttempt(m){
+  mode=m;answers={};submitted=false;alreadySubmitted=false;current=0;attemptStartMs=Date.now();
+  $('result-card').classList.add('hidden');renderSection();scheduleProgressSync();
+}
+$('solo-btn').onclick=function(){roomCode='';startAttempt('solo');$('mode-status').textContent='自己練習模式：可重複作答，交卷後顯示解析。';};
+$('retry-btn').onclick=function(){startAttempt('solo');window.scrollTo({top:0,behavior:'smooth'});};
+
+function roomRef(code){return db.collection('rooms').doc(code);}
+function genCode(){var c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s;}
+$('create-room-btn').onclick=function(){
+  if(!db||!isTeacher(currentUser)){setError('只有老師帳號（'+TEACHER_EMAIL+'）可以建立教室。');return;}
+  var code=genCode();
+  roomRef(code).set({quizId:QUIZ_ID,quizTitle:DATA.title,teacherUid:currentUser.uid,teacherEmail:currentUser.email,
+    status:'open',createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
+    roomCode=code;mode='teacher';roomStatus='open';listenRoom(code);
+    $('teacher-card').classList.remove('hidden');
+    $('teacher-room-info').textContent='教室代碼：'+code;
+    $('teacher-room-line').textContent='教室代碼 '+code+'（MT3 Mock L7–L9 加強版）— 學生登入 Google 後輸入代碼加入。';
+    $('end-room-btn').classList.remove('hidden');
+    $('mode-status').textContent='教室已建立：'+code;
+  }).catch(function(e){setError('建立教室失敗：'+e.message);});
+};
+$('end-room-btn').onclick=function(){
+  if(!roomCode)return;
+  roomRef(roomCode).set({status:'ended',endedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+   .then(function(){$('mode-status').textContent='教室 '+roomCode+' 已結束；學生將自動交卷並看到成績。';roomStatus='ended';})
+   .catch(function(e){setError('結束教室失敗：'+e.message);});
+};
+$('join-btn').onclick=function(){
+  if(joining)return;
+  if(!db){setError('Firebase 尚未載入，無法加入教室。');return;}
+  if(!currentUser){setError('請先用 Google 登入，再加入教室。');return;}
+  if(isTeacher(currentUser)){setError('老師帳號請用「建立教室」，不要以學生身分加入。');return;}
+  var code=$('room-code-input').value.trim().toUpperCase();
+  if(!code){setError('請輸入教室代碼。');return;}
+  joining=true;
+  roomRef(code).get().then(function(snap){
+    joining=false;
+    if(!snap.exists){setError('找不到教室代碼 '+code+'，請確認後再試。');return;}
+    var room=snap.data();
+    if(room.quizId!==QUIZ_ID){setError('這個代碼不是 MT3 Mock 測驗的教室，請確認代碼。');return;}
+    if(room.status==='ended'){setError('這個教室已經結束。');return;}
+    roomCode=code;participantId=currentUser.uid;
+    var who=identity();
+    return roomRef(code).collection('participants').doc(participantId).get().then(function(ps){
+      var prev=ps.exists?ps.data():null;
+      if(prev&&prev.submitted&&!prev.allowResubmit){
+        alreadySubmitted=true;answers=prev.answers||{};submitted=true;mode='student';current=0;
+        $('mode-status').textContent='你已在此教室交卷（每帳號只能交卷一次；如需重交，請老師開放）。以下是你的成績與解析。';
+        renderSection();showResult(false);listenRoom(code);return;
+      }
+      var patch={uid:currentUser.uid,email:currentUser.email||'',displayName:currentUser.displayName||'',
+        classLabel:who.cls,seat:who.seat,studentName:who.name||currentUser.displayName||'',
+        quizId:QUIZ_ID,submitted:false,joinedAt:firebase.firestore.FieldValue.serverTimestamp(),
+        lastActive:firebase.firestore.FieldValue.serverTimestamp()};
+      if(prev&&prev.allowResubmit){patch.allowResubmit=false;patch.submitted=false;}
+      return roomRef(code).collection('participants').doc(participantId).set(patch,{merge:true}).then(function(){
+        startAttempt('student');listenRoom(code);
+        $('mode-status').textContent='已加入教室 '+code+'，開始作答。';
+      });
+    });
+  }).catch(function(e){joining=false;setError('加入教室失敗：'+e.message);});
+};
+function listenRoom(code){
+  unsubs.forEach(function(u){try{u();}catch(e){}});unsubs=[];
+  unsubs.push(roomRef(code).onSnapshot(function(snap){
+    if(!snap.exists)return;var room=snap.data();roomStatus=room.status;
+    if(mode==='student'&&room.status==='ended'&&!submitted){
+      $('mode-status').textContent='老師已結束測驗，系統已自動交卷。';
+      doSubmit(true);
+    }
+  },function(e){setError('教室連線中斷：'+e.message);}));
+  unsubs.push(roomRef(code).collection('participants').onSnapshot(function(snap){
+    participantsCache=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());})
+      .filter(function(p){return !p.quizId||p.quizId===QUIZ_ID;});
+    if(isTeacher(currentUser))renderRoomTable();
+  },function(e){if(isTeacher(currentUser))setError('讀取學生名單失敗：'+e.message);}));
+}
+var partTimer=null;
+function syncParticipantSoon(){
+  if(mode!=='student'||!db||!roomCode||!participantId||submitted)return;
+  clearTimeout(partTimer);partTimer=setTimeout(function(){
+    var who=identity(),sc=scoreAll(answers);
+    roomRef(roomCode).collection('participants').doc(participantId).set({
+      classLabel:who.cls,seat:who.seat,studentName:who.name||currentUser.displayName||'',
+      answered:sc.answered,totalItems:sc.totalItems,answers:answers,
+      lastActive:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(function(){});
+  },2500);
+}
+function renderRoomTable(){
+  var rows=participantsCache.slice().sort(function(a,b){
+    return String(a.classLabel||'').localeCompare(String(b.classLabel||''),'zh-Hant')||
+      (parseInt(a.seat,10)||999)-(parseInt(b.seat,10)||999);});
+  var h='<tr><th>班級</th><th>座號</th><th>姓名</th><th>已答</th><th>分數</th><th>狀態</th><th>翻譯（H）</th><th></th></tr>';
+  h+=rows.map(function(p){
+    var sc=p.answers?scoreAll(p.answers):null;
+    var trans=p.answers?('H1：'+(p.answers.H1||'')+'\nH2：'+(p.answers.H2||'')):'';
+    return '<tr><td>'+esc(p.classLabel||'')+'</td><td>'+esc(p.seat||'')+'</td><td><b>'+esc(p.studentName||p.displayName||'')+
+      '</b><br><small>'+esc(p.email||'')+'</small></td><td>'+(sc?sc.answered+'/'+sc.totalItems:'')+
+      '</td><td>'+(p.submitted&&sc?fmtScore(sc.total)+'/80（'+sc.scaled+'/100）':'')+
+      '</td><td>'+(p.submitted?'已交卷':'作答中')+'</td><td style="white-space:pre-wrap;max-width:280px">'+esc(trans)+
+      '</td><td>'+(p.submitted?'<button type="button" class="secondary" data-resubmit="'+esc(p.id)+'">開放重交</button>':'')+'</td></tr>';
+  }).join('');
+  $('room-table').innerHTML=h||'<tr><td>尚無學生加入。</td></tr>';
+  Array.prototype.forEach.call($('room-table').querySelectorAll('[data-resubmit]'),function(b){
+    b.onclick=function(){
+      roomRef(roomCode).collection('participants').doc(b.getAttribute('data-resubmit'))
+       .set({allowResubmit:true,submitted:false},{merge:true})
+       .then(function(){$('mode-status').textContent='已開放該學生重交（學生重新加入教室即可）。';})
+       .catch(function(e){setError('開放重交失敗：'+e.message);});
+    };
+  });
+}
+
+/* ---------- submit / result ---------- */
+$('submit-btn').onclick=function(){
+  if(submitted||submitting)return;
+  var sc=scoreAll(answers),unfinished=[];
+  DATA.sections.forEach(function(s){
+    var left=s.questions.length-sectionAnswered(s);
+    if(left>0)unfinished.push('Part '+s.id+'（'+s.title.replace(/^[A-H]\.\s*/,'')+'）還有 '+left+' 題未答');
+  });
+  $('confirm-title').textContent=unfinished.length?'還沒寫完，確定交卷？':'確定交卷？';
+  $('confirm-body').innerHTML='<p>已作答 <b>'+sc.answered+' / '+sc.totalItems+'</b> 題。</p>'+
+    (unfinished.length?'<p class="warn">未完成的部分：<br>'+unfinished.map(esc).join('<br>')+'</p><p>交卷後不能再改答案。</p>'
+                      :'<p>全部題目都已作答。交卷後不能再改答案。</p>')+
+    (mode==='student'?'<p class="note">教室模式每帳號只能交卷一次（老師可開放重交）。</p>':'');
+  $('confirm-modal').classList.remove('hidden');
+};
+$('confirm-continue').onclick=function(){$('confirm-modal').classList.add('hidden');};
+$('confirm-submit').onclick=function(){$('confirm-modal').classList.add('hidden');doSubmit(false);};
+function doSubmit(auto){
+  if(submitted||submitting)return;
+  submitting=true;submitted=true;
+  var sc=scoreAll(answers),who=identity();
+  renderSection();showResult(auto);
+  if(mode==='student'&&db&&roomCode&&participantId){
+    roomRef(roomCode).collection('participants').doc(participantId).set({
+      classLabel:who.cls,seat:who.seat,studentName:who.name||currentUser.displayName||'',
+      answers:answers,submitted:true,score:sc.total,score100:sc.scaled,sections:sc.sections,
+      wrong:sc.wrong,translations:{H1:answers.H1||'',H2:answers.H2||''},
+      submittedAt:firebase.firestore.FieldValue.serverTimestamp(),
+      lastActive:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+     .catch(function(e){setError('交卷同步失敗（成績已顯示）：'+e.message);});
+    roomRef(roomCode).collection('answers').doc(participantId).set({
+      uid:currentUser.uid,answers:answers,score:sc.total,score100:sc.scaled,
+      submittedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(function(){});
+  }
+  if(currentUser&&!isTeacher(currentUser)){
+    db.collection('users').doc(currentUser.uid).collection('attempts').add({
+      quizId:QUIZ_ID,quizTitle:DATA.title,mode:mode,roomCode:roomCode||'',
+      classLabel:who.cls,seat:who.seat,studentName:who.name||currentUser.displayName||'',
+      score:sc.total,outOf:80,score100:sc.scaled,sections:sc.sections,wrong:sc.wrong,
+      answers:answers,submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+    }).then(loadMyHistory).catch(function(e){setError('儲存歷史成績失敗：'+e.message);});
+  }
+  syncProgressNow();submitting=false;
+  $('result-card').scrollIntoView({behavior:'smooth'});
+}
+function showResult(auto){
+  var sc=scoreAll(answers);
+  var h='<h2 style="margin-top:0">'+(auto?'老師已結束測驗 — 你的成績':'你的成績')+'</h2>'+
+    '<p class="scorebig">'+fmtScore(sc.total)+' / 80　<span style="font-size:19px">（換算 '+sc.scaled+' / 100）</span></p>'+
+    '<p>已作答 '+sc.answered+' / '+sc.totalItems+' 題；完全答對 '+sc.correctCount+' 題。聽力 20% 另行施測，不含在本卷。</p>'+
+    '<p class="note">H 翻譯為關鍵要素自動檢查的<b>參考分</b>，教師可複核；翻譯原文已送到老師端。</p><table><tr><th>部分</th><th>得分</th><th>已答</th></tr>'+
+    DATA.sections.map(function(s){var x=sc.sections[s.id];
+      return '<tr><td>'+esc(s.title)+'</td><td>'+fmtScore(x.score)+' / '+x.outOf+'</td><td>'+x.answered+' / '+x.total+'</td></tr>';}).join('')+
+    '</table><p>錯題／未全對：'+(sc.wrong.length?esc(sc.wrong.join(', ')):'無')+'</p>'+
+    '<p class="note">逐題正確答案與中文解析已顯示在各部分題目下方，用左側 Part 按鈕切換查看。</p>';
+  $('result-card').innerHTML=h;$('result-card').classList.remove('hidden');
+}
+function loadMyHistory(){
+  if(!db||!currentUser||isTeacher(currentUser))return;
+  db.collection('users').doc(currentUser.uid).collection('attempts').limit(50).get().then(function(snap){
+    var rows=snap.docs.map(function(d){return d.data();}).filter(function(a){return a.quizId===QUIZ_ID;});
+    if(!rows.length){$('my-history-card').classList.add('hidden');return;}
+    $('my-history-card').classList.remove('hidden');
+    $('my-history').innerHTML=rows.map(function(a){
+      return esc(fmtDate(a.submittedAt))+'　'+fmtScore(a.score||0)+'/80（'+(a.score100||0)+'/100）　'+
+        (a.mode==='student'?'教室 '+(a.roomCode||''):'自己練習')+'　錯題：'+esc((a.wrong||[]).join(', ')||'無');
+    }).join('<br>');
+  }).catch(function(){});
+}
+
+/* ---------- progress sync + teacher dashboard ---------- */
+function progressPayload(){
+  var sc=scoreAll(answers);
+  var parts=DATA.sections.map(function(s){
+    return {id:s.id,answered:sectionAnswered(s),total:s.questions.length,
+            score:sc.sections[s.id].score,outOf:s.points};});
+  return {quiz:DATA.title,quizId:QUIZ_ID,mode:mode==='student'?'student':'solo',
+    roomCode:mode==='student'?roomCode:'',status:submitted?'submitted':(sc.answered>0?'working':'not-started'),
+    answered:sc.answered,total:sc.totalItems,pct:Math.round(sc.answered/sc.totalItems*100),
+    score:sc.total,outOf:80,score100:sc.scaled,correctCount:sc.correctCount,
+    parts:parts,sections:sc.sections,wrong:sc.wrong,answers:answers,
+    translations:{H1:answers.H1||'',H2:answers.H2||''},
+    elapsedSec:attemptStartMs?Math.round((Date.now()-attemptStartMs)/1000):0,
+    lastActive:firebase.firestore.FieldValue.serverTimestamp()};
+}
+function syncProgressNow(){
+  if(!db||!currentUser||isTeacher(currentUser))return;
+  var who=identity(),doc={displayName:currentUser.displayName||'',email:currentUser.email||'',
+    studentName:who.name||currentUser.displayName||'',classLabel:who.cls,seat:who.seat,
+    lastActive:firebase.firestore.FieldValue.serverTimestamp()};
+  doc[PROGRESS_FIELD]=progressPayload();
+  db.collection('quizProgress').doc(currentUser.uid).set(doc,{merge:true}).then(function(){
+    $('progress-sync-note').textContent='已登入，作答進度會同步到老師的「學生進度」✓';
+  }).catch(function(e){
+    $('progress-sync-note').textContent=(e&&e.code==='permission-denied')
+      ?'已登入，但進度同步暫停：老師需在 Firebase 加上 quizProgress 規則（見 README）。作答與交卷照常。'
+      :'已登入，進度同步暫時失敗，作答與交卷照常。';
+  });
+}
+var progressTimer=null;
+function scheduleProgressSync(){
+  if(!currentUser||isTeacher(currentUser))return;
+  clearTimeout(progressTimer);progressTimer=setTimeout(syncProgressNow,3000);
+}
+$('progress-btn').onclick=function(){
+  if(!isTeacher(currentUser))return;
+  $('progress-card').classList.toggle('hidden');
+  if(!$('progress-card').classList.contains('hidden'))startProgress();
+};
+function startProgress(){
+  if(!db||progressUnsub)return;
+  progressUnsub=db.collection('quizProgress').orderBy('lastActive','desc').limit(200).onSnapshot(function(snap){
+    progressRows=[];
+    snap.forEach(function(d){var v=d.data();if(v&&v[PROGRESS_FIELD])progressRows.push(Object.assign({uid:d.id,p:v[PROGRESS_FIELD]},v));});
+    $('progress-error').textContent='';renderProgress();
+  },function(e){
+    $('progress-error').textContent=(e&&e.code==='permission-denied')
+      ?'讀不到學生進度：請在 Firebase Console → Firestore → Rules 加上 quizProgress 規則（見 README）。'
+      :'讀不到學生進度：'+e.message;
+  });
+}
+function stopProgress(){if(progressUnsub){try{progressUnsub();}catch(e){}progressUnsub=null;}}
+function progressFiltered(){
+  var cls=$('progress-class').value,q=$('progress-search').value.trim().toLowerCase(),sort=$('progress-sort').value;
+  var rows=progressRows.filter(function(r){
+    if(cls==='__none'&&r.classLabel)return false;
+    if(cls&&cls!=='__none'&&r.classLabel!==cls)return false;
+    if(q&&((r.studentName||'')+(r.displayName||'')+(r.seat||'')+(r.email||'')).toLowerCase().indexOf(q)<0)return false;
+    return true;});
+  function seatN(r){return parseInt(r.seat,10)||999;}
+  if(sort==='seat')rows.sort(function(a,b){return String(a.classLabel||'').localeCompare(String(b.classLabel||''),'zh-Hant')||seatN(a)-seatN(b);});
+  else if(sort==='pctAsc')rows.sort(function(a,b){return(a.p.pct||0)-(b.p.pct||0);});
+  else if(sort==='pctDesc')rows.sort(function(a,b){return(b.p.pct||0)-(a.p.pct||0);});
+  else if(sort==='scoreDesc')rows.sort(function(a,b){return(b.p.score||0)-(a.p.score||0);});
+  return rows;
+}
+function statusLabel(s){return s==='submitted'?'已交卷':s==='working'?'作答中':'未開始';}
+function renderProgress(){
+  var rows=progressFiltered();
+  $('pstat-count').textContent=progressRows.length;
+  $('pstat-avg').textContent=progressRows.length?Math.round(progressRows.reduce(function(a,r){return a+(r.p.pct||0);},0)/progressRows.length)+'%':'—';
+  $('pstat-submitted').textContent=progressRows.filter(function(r){return r.p.status==='submitted';}).length;
+  $('pstat-working').textContent=progressRows.filter(function(r){return r.p.status==='working';}).length;
+  $('progress-empty').classList.toggle('hidden',progressRows.length>0);
+  $('progress-status').textContent=rows.length===progressRows.length?'':'顯示 '+rows.length+' / '+progressRows.length+' 人';
+  var sel=$('progress-class'),cur=sel.value,classes=[];
+  progressRows.forEach(function(r){if(r.classLabel&&classes.indexOf(r.classLabel)<0)classes.push(r.classLabel);});
+  classes.sort(function(a,b){return a.localeCompare(b,'zh-Hant');});
+  sel.innerHTML='<option value="">全部班級</option>'+classes.map(function(c){
+    return '<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>';}).join('')+
+    '<option value="__none"'+(cur==='__none'?' selected':'')+'>未填班級</option>';
+  var h='<table><tr><th>班級</th><th>座號</th><th>姓名</th><th>完成率</th><th>目前分數</th><th>各部分（已答/題數）</th><th>狀態</th><th>最後活動</th></tr>';
+  h+=rows.map(function(r){
+    var p=r.p,tags=(p.parts||[]).map(function(s){
+      return '<span class="ptag'+(s.answered>=s.total&&s.total?' done':'')+'">'+esc(s.id)+' '+s.answered+'/'+s.total+'</span>';}).join('');
+    var detail='';
+    if(progressOpenUid===r.uid){
+      var lines=[(r.studentName||r.displayName||'')+'（'+(r.email||'')+'）　'+statusLabel(p.status)+'　'+
+        (p.mode==='student'?'教室模式 '+(p.roomCode||''):'自己練習'),
+        '目前 '+fmtScore(p.score||0)+' / 80（換算 '+(p.score100||0)+' / 100）；完全答對 '+(p.correctCount||0)+' 題',
+        '各部分：'+DATA.sections.map(function(s){var x=(p.sections||{})[s.id]||{};
+          return s.id+' '+fmtScore(x.score||0)+'/'+s.points;}).join('　'),
+        '錯題／未全對：'+((p.wrong||[]).join(', ')||'無'),
+        'H1 翻譯原文：'+((p.translations||{}).H1||'（未作答）'),
+        'H2 翻譯原文：'+((p.translations||{}).H2||'（未作答）'),
+        'H 為參考分，教師可複核。'];
+      detail='<tr><td colspan="8"><div class="pdetail">'+esc(lines.join('\n'))+'</div></td></tr>';
+    }
+    return '<tr class="prow" data-uid="'+esc(r.uid)+'"><td>'+esc(r.classLabel||'未填')+'</td><td>'+esc(r.seat||'—')+
+      '</td><td><b>'+esc(r.studentName||r.displayName||'—')+'</b><br><small>'+esc(r.email||'')+'</small></td>'+
+      '<td><b>'+(p.pct||0)+'%</b>（'+(p.answered||0)+'/'+(p.total||0)+'）<div class="pbar"><i style="width:'+Math.min(100,p.pct||0)+'%"></i></div></td>'+
+      '<td><b>'+fmtScore(p.score||0)+'</b>/80<br><small>'+(p.score100||0)+' /100</small></td><td>'+tags+'</td>'+
+      '<td>'+statusLabel(p.status)+'<br><small>'+(p.mode==='student'?'教室 '+esc(p.roomCode||''):'自己練習')+'</small></td>'+
+      '<td>'+esc(fmtDate(p.lastActive||r.lastActive))+'</td></tr>'+detail;
+  }).join('')+'</table>';
+  $('progress-table').innerHTML=h;
+  Array.prototype.forEach.call($('progress-table').querySelectorAll('tr.prow'),function(tr){
+    tr.onclick=function(){var uid=tr.getAttribute('data-uid');progressOpenUid=progressOpenUid===uid?null:uid;renderProgress();};
+  });
+}
+['progress-class','progress-search','progress-sort'].forEach(function(id){
+  $(id).addEventListener('input',renderProgress);$(id).addEventListener('change',renderProgress);
+});
+
+/* ---------- CSV ---------- */
+function csvCell(v){var s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function downloadCSV(name,rows){
+  var text='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',');}).join('\r\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function csvHeader(){
+  return ['班級','座號','姓名','Email','狀態','模式','教室代碼','已答','總題數','完成率%','總分/80','換算/100',
+    'A/15','B/8','C/8','D/4','E/20','F/7','G/10','H/8(參考分)','錯題','H1翻譯原文','H2翻譯原文','最後活動'];
+}
+function csvRow(cls,seat,name,email,status,modeLabel,code,sc,trans,last){
+  return [cls||'',seat||'',name||'',email||'',status,modeLabel,code||'',sc.answered,sc.totalItems,
+    Math.round(sc.answered/sc.totalItems*100),fmtScore(sc.total),sc.scaled,
+    fmtScore(sc.sections.A.score),fmtScore(sc.sections.B.score),fmtScore(sc.sections.C.score),
+    fmtScore(sc.sections.D.score),fmtScore(sc.sections.E.score),fmtScore(sc.sections.F.score),
+    fmtScore(sc.sections.G.score),fmtScore(sc.sections.H.score),
+    sc.wrong.join(' '),(trans||{}).H1||'',(trans||{}).H2||'',last||''];
+}
+$('export-room-csv-btn').onclick=function(){
+  var rows=[csvHeader()].concat(participantsCache.map(function(p){
+    return csvRow(p.classLabel,p.seat,p.studentName||p.displayName,p.email,
+      p.submitted?'已交卷':'作答中','教室模式',roomCode,scoreAll(p.answers||{}),
+      p.translations||{H1:(p.answers||{}).H1,H2:(p.answers||{}).H2},fmtDate(p.lastActive));}));
+  downloadCSV('mt3-mock-'+(roomCode||'room')+'.csv',rows);
+};
+$('export-progress-csv-btn').onclick=function(){
+  var rows=[csvHeader()].concat(progressFiltered().map(function(r){
+    return csvRow(r.classLabel,r.seat,r.studentName||r.displayName,r.email,statusLabel(r.p.status),
+      r.p.mode==='student'?'教室模式':'自己練習',r.p.roomCode,scoreAll(r.p.answers||{}),
+      r.p.translations||{},fmtDate(r.p.lastActive||r.lastActive));}));
+  downloadCSV('mt3-mock-progress.csv',rows);
+};
+
+/* ---------- teacher history ---------- */
+$('history-btn').onclick=function(){
+  if(!isTeacher(currentUser)||!db)return;
+  $('history-card').classList.toggle('hidden');
+  if($('history-card').classList.contains('hidden'))return;
+  $('history-list').textContent='載入中…';
+  db.collection('rooms').where('quizId','==',QUIZ_ID).limit(50).get().then(function(snap){
+    historyRooms=snap.docs.map(function(d){return Object.assign({code:d.id},d.data());});
+    if(!historyRooms.length){$('history-list').textContent='尚無 MT3 Mock 教室紀錄。';return;}
+    $('history-list').innerHTML=historyRooms.map(function(r){
+      return '<div class="row" style="margin-bottom:6px"><b>'+esc(r.code)+'</b><span>'+esc(r.status||'')+'</span><span>'+
+        esc(fmtDate(r.createdAt))+'</span><button type="button" class="secondary" data-room="'+esc(r.code)+'">查看</button></div>';
+    }).join('');
+    Array.prototype.forEach.call($('history-list').querySelectorAll('[data-room]'),function(b){
+      b.onclick=function(){openHistoryRoom(b.getAttribute('data-room'));};
+    });
+  }).catch(function(e){$('history-list').textContent='讀取歷史教室失敗：'+e.message;});
+};
+function openHistoryRoom(code){
+  roomRef(code).collection('participants').get().then(function(snap){
+    var parts=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    historyDetail={code:code,parts:parts};
+    var h='<h3>教室 '+esc(code)+'（'+parts.length+' 人）</h3>'+
+      '<div class="row"><button type="button" class="secondary" id="export-history-csv-btn">匯出此教室 CSV</button></div>'+
+      '<div style="overflow:auto"><table><tr><th>班級</th><th>座號</th><th>姓名</th><th>分數</th><th>狀態</th><th>錯題</th><th>翻譯（H）</th></tr>'+
+      parts.map(function(p){var sc=scoreAll(p.answers||{});
+        return '<tr><td>'+esc(p.classLabel||'')+'</td><td>'+esc(p.seat||'')+'</td><td>'+esc(p.studentName||p.displayName||'')+
+        '</td><td>'+(p.submitted?fmtScore(sc.total)+'/80（'+sc.scaled+'/100）':'')+'</td><td>'+(p.submitted?'已交卷':'未交卷')+
+        '</td><td>'+esc(sc.wrong.join(', '))+'</td><td style="white-space:pre-wrap;max-width:300px">H1：'+esc((p.answers||{}).H1||'')+
+        '\nH2：'+esc((p.answers||{}).H2||'')+'</td></tr>';}).join('')+'</table></div>';
+    $('history-detail').innerHTML=h;
+    $('export-history-csv-btn').onclick=function(){
+      var rows=[csvHeader()].concat(parts.map(function(p){
+        return csvRow(p.classLabel,p.seat,p.studentName||p.displayName,p.email,
+          p.submitted?'已交卷':'未交卷','教室模式',code,scoreAll(p.answers||{}),
+          p.translations||{H1:(p.answers||{}).H1,H2:(p.answers||{}).H2},fmtDate(p.lastActive));}));
+      downloadCSV('mt3-mock-'+code+'.csv',rows);
+    };
+  }).catch(function(e){$('history-detail').textContent='讀取教室失敗：'+e.message;});
+}
+['stu-class','stu-seat','stu-name'].forEach(function(id){$(id).addEventListener('input',scheduleProgressSync);});
+var lastW=window.innerWidth;
+window.addEventListener('resize',function(){
+  var w=window.innerWidth,narrow=w<901,wasNarrow=lastW<901;lastW=w;
+  if(narrow!==wasNarrow&&!$('quiz-layout').classList.contains('hidden'))renderSection();
+});
+})();
+</script>
+</body>
+</html>

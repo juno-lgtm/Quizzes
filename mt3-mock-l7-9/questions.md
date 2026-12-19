@@ -193,13 +193,13 @@ be armed with「配備…」。員警配備密錄器；familiar with 是「熟�
 
 ### The Story behind Braille
 
-Every time you press an elevator button, you may notice tiny raised dots beside the numbers. These dots are braille, a writing system that allows blind people to read with their fingertips. Braille has been in for nearly two hundred years, and like “sandwich” and “boycott,” its name is an eponym: it comes from its inventor, Louis Braille.
+Every time you press an elevator button, you may notice tiny raised dots beside the numbers. These dots are braille, a writing system that allows blind people to read with their fingertips. Braille has been in ____16____ for nearly two hundred years, and like “sandwich” and “boycott,” its name is an eponym: it comes from its inventor, Louis Braille.
 
-Louis was born in a small town near Paris in 1809. When he was three, he hurt one of his eyes with a sharp tool in his father’s workshop, and by the age of five, he was completely blind. At ten, he won a place at a school for blind children in Paris, where he learned about “night writing,” a code of raised dots created by an army captain so that soldiers could read messages in the dark. The code used up to twelve dots for each sound, so each symbol was too big for a fingertip in one touch. Louis the system again and again, and by the age of fifteen, he had created a simpler version with only six dots. that he often worked on his code late at night, after his classmates had gone to bed.
+Louis was born in a small town near Paris in 1809. When he was three, he hurt one of his eyes with a sharp tool in his father’s workshop, and by the age of five, he was completely blind. At ten, he won a place at a school for blind children in Paris, where he learned about “night writing,” a code of raised dots created by an army captain so that soldiers could read messages in the dark. The code used up to twelve dots for each sound, so each symbol was too big for a fingertip ____17____ in one touch. Louis ____18____ the system again and again, and by the age of fifteen, he had created a simpler version with only six dots. ____19____ that he often worked on his code late at night, after his classmates had gone to bed.
 
-Sadly, Louis did not live to see his invention succeed. He died in 1852, two years before his school officially adopted it. Over time, however, braille became, and today it is used for almost every major language in the world.
+Sadly, Louis did not live to see his invention succeed. He died in 1852, two years before his school officially adopted it. Over time, however, braille became ____20____, and today it is used for almost every major language in the world.
 
-In the digital, some people wonder whether braille is still needed. After all, phones can now read text aloud. Yet advanced technology becomes, many blind users say that reading with their fingers helps them spell and understand words better. Braille is also used to medicine boxes, so that blind people can take the right medicine safely.
+In the digital ____21____, some people wonder whether braille is still needed. After all, phones can now read text aloud. Yet ____22____ advanced technology becomes, many blind users say that reading with their fingers helps them spell and understand words better. Braille is also used to ____23____ medicine boxes, so that blind people can take the right medicine safely.
 
 **16.** Braille has been in ______ for nearly two hundred years.（1 分）
 
@@ -297,13 +297,13 @@ S（物）+ be used to + VR「被用來…」→ label。
 
 ### A Night Market without Scooters
 
-For years, Wenhua Road Night Market in Chiayi had a problem: it was crowded not only with people but also with scooters. Visitors often had to squeeze between food stalls and noisy, breathing in exhaust fumes while waiting for their snacks. Last October, the city government a new plan to change this. Every weekend from 6 p.m. to midnight, the street would be closed to traffic and open only to.
+For years, Wenhua Road Night Market in Chiayi had a problem: it was crowded not only with people but also with scooters. Visitors often had to squeeze between food stalls and noisy ____24____, breathing in exhaust fumes while waiting for their snacks. Last October, the city government ____25____ a new plan to change this. Every weekend from 6 p.m. to midnight, the street would be closed to traffic and open only to ____26____.
 
-At first, some vendors worried that fewer customers would come. To their surprise, the opposite happened. Families could now walk side by side, and parents no longer had to hold their children’s hands tightly every few steps. Soon, visitors were posting photos online, and even tourists from Japan and Korea came to see what the fuss was about.
+At first, some vendors worried that fewer customers would come. To their surprise, the opposite happened. Families could now walk side by side, and parents no longer had to hold their children’s hands tightly every few steps. Soon, ____27____ visitors were posting photos online, and even tourists from Japan and Korea came to see what the fuss was about.
 
-The organizers also for long tables and chairs to be set up in the middle of the road, so that people could sit down and enjoy their food like guests at a ban-doh. To cut down on waste, vendors were asked to serve food in washable bowls with metal instead of plastic ones, and a team of volunteers washed them all night.
+The organizers also ____28____ for long tables and chairs to be set up in the middle of the road, so that people could sit down and enjoy their food like guests at a ban-doh. To cut down on waste, vendors were asked to serve food in washable bowls with metal ____29____ instead of plastic ones, and a team of volunteers washed them all night.
 
-For many foreign visitors, the night market offers a taste of Taiwanese life that cannot be found in fancy restaurants. “I had been about stinky tofu for years, so tonight I finally gave it a try,” said Lukas, an exchange student from Germany. “It smells terrible, but it tastes amazing!”
+For many foreign visitors, the night market offers a taste of ____30____ Taiwanese life that cannot be found in fancy restaurants. “I had been ____31____ about stinky tofu for years, so tonight I finally gave it a try,” said Lukas, an exchange student from Germany. “It smells terrible, but it tastes amazing!”
 
 **24.** Visitors often had to squeeze between food stalls and noisy ______ …（1 分）
 
@@ -359,13 +359,13 @@ curious：be curious about「對…好奇」。
 
 ### Did the Austronesian Story Begin in Taiwan?
 
-Look at a map of the Pacific and Indian Oceans, and you will see thousands of islands stretching from Madagascar in the west to Easter Island in the east. Although they are separated by huge distances, the people on most of these islands speak languages from the same family, known as Austronesian. More than 1,200 Austronesian languages are spoken today by about 400 million people. 
+Look at a map of the Pacific and Indian Oceans, and you will see thousands of islands stretching from Madagascar in the west to Easter Island in the east. Although they are separated by huge distances, the people on most of these islands speak languages from the same family, known as Austronesian. More than 1,200 Austronesian languages are spoken today by about 400 million people. ____32____
 
-Language provides the first piece of evidence. Linguists divide the Austronesian family into ten main branches, and nine of them are found only among Taiwan’s indigenous peoples, such as the Amis, Atayal, and Paiwan. Because a language family usually shows the most variety near its birthplace, this pattern points strongly to Taiwan.
+Language provides the first piece of evidence. Linguists divide the Austronesian family into ten main branches, and nine of them are found only among Taiwan’s indigenous peoples, such as the Amis, Atayal, and Paiwan. ____33____ Because a language family usually shows the most variety near its birthplace, this pattern points strongly to Taiwan.
 
- The paper mulberry was carried by early sailors on their long voyages, and Pacific islanders later beat its bark into a kind of cloth called tapa. Since the tree cannot easily spread across the ocean by itself, people must have brought it with them. When scientists compared the DNA of paper mulberry trees across the Pacific, they traced many of them back to southern Taiwan.
+____34____ The paper mulberry was carried by early sailors on their long voyages, and Pacific islanders later beat its bark into a kind of cloth called tapa. Since the tree cannot easily spread across the ocean by itself, people must have brought it with them. When scientists compared the DNA of paper mulberry trees across the Pacific, they traced many of them back to southern Taiwan.
 
-Today, Taiwan’s indigenous communities are working hard to keep these connections alive. On Orchid Island, for example, Tao craftsmen still build traditional wooden canoes by hand without using a single nail, and paddle them out to sea during the flying fish season. 
+Today, Taiwan’s indigenous communities are working hard to keep these connections alive. On Orchid Island, for example, Tao craftsmen still build traditional wooden canoes by hand without using a single nail, and paddle them out to sea during the flying fish season. ____35____
 
 **32.** （第一段末）（1 分）
 

@@ -127,6 +127,20 @@
   #results.show { display: block; }
   .score { font-size: 2rem; font-weight: 800; color: #0f766e; }
   .hidden { display: none !important; }
+  /* Student progress dashboard (L9 Language Arts Pack format) */
+  .ptools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .ptools select, .ptools input[type="search"] { min-height: 48px; padding: 10px 12px; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; }
+  #progress-table { overflow-x: auto; }
+  #progress-table table { min-width: 860px; }
+  #progress-table th, #progress-table td { border: 1px solid #e5e7eb; padding: 7px 9px; text-align: left; vertical-align: top; }
+  #progress-table tr.prow { cursor: pointer; }
+  #progress-table tr.prow:hover { background: #f0fdfa; }
+  .ptag { display: inline-block; border: 1px solid #d1d5db; border-radius: 14px; padding: 1px 9px; font-size: .85rem; margin: 1px 2px; white-space: nowrap; }
+  .ptag.done { border-color: #0f766e; color: #0f766e; font-weight: 700; }
+  .pbar { height: 9px; border-radius: 5px; background: #e5e7eb; overflow: hidden; min-width: 90px; margin-top: 4px; }
+  .pbar i { display: block; height: 100%; background: #0f766e; }
+  .pdetail { white-space: pre-wrap; font-size: .92rem; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; max-height: 340px; overflow: auto; }
+
   .student-line { color: #374151; }
   .auth-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .history-item { width: 100%; text-align: left; background: #fff; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 12px 14px; margin: 8px 0; cursor: pointer; font-size: 1rem; }
@@ -171,7 +185,7 @@
   <!-- Start screen -->
   <section id="start-screen" class="hidden">
     <div id="fb-config-warning" class="note warn hidden">⚠️ 尚未填入 Firebase 設定，教室模式（老師／學生）暫時無法使用；個人練習不受影響。請老師到 Firebase Console → 專案設定 → 你的應用程式，複製網頁應用程式設定填入本頁的 FIREBASE_CONFIG。</div>
-    <div class="note">📝 請先選擇一種方式：個人練習不會把分數傳給老師；教室模式用 Firebase 即時同步，老師可以即時看到全班的作答與分數。</div>
+    <div class="note">📝 請先選擇一種方式：學生登入後，不管是自己練習還是教室模式，作答進度都會同步到老師的「學生進度」，老師隨時看得到全班進度。</div>
     <div class="card" id="auth-card">
       <h2 style="margin-top:0">Google 登入</h2>
       <p>老師和學生都要用 Google 登入才能用教室模式；登入後學生的每次作答都會存到「我的歷史成績」，可以回看錯題。個人練習不用登入，但登入後也會存歷史成績。</p>
@@ -180,8 +194,10 @@
         <button class="btn btn-secondary hidden" id="google-logout-btn" type="button">登出</button>
         <button class="btn btn-secondary hidden" id="history-btn" type="button">我的歷史成績</button>
         <button class="btn btn-secondary hidden" id="teacher-history-btn" type="button">老師歷史成績</button>
+        <button class="btn hidden" id="progress-btn" type="button">學生進度</button>
       </div>
       <p id="auth-status">尚未登入。</p>
+      <p class="note" id="progress-sync-note">登入後作答進度會同步到老師的「學生進度」；未登入也能自己練習。</p>
       <p id="auth-error" class="error hidden"></p>
     </div>
     <div class="card hidden" id="teacher-resume-card">
@@ -196,7 +212,7 @@
       <p>全部 84 題自動計分：選擇題 76 題、填空題 8 題，總分 100 分。</p>
 
       <div class="mode-row" role="group" aria-label="測驗方式">
-        <button type="button" class="mode-btn active" id="mode-solo-btn">自己練習<small>個人作答，不連線；登入後存歷史成績</small></button>
+        <button type="button" class="mode-btn active" id="mode-solo-btn">自己練習<small>個人作答；登入後進度同步給老師，並存歷史成績</small></button>
         <button type="button" class="mode-btn" id="mode-teacher-btn">我是老師<small>需 Google 登入老師帳號</small></button>
         <button type="button" class="mode-btn" id="mode-student-btn">我是學生<small>需 Google 登入，輸入教室代碼加入</small></button>
       </div>
@@ -303,6 +319,38 @@
       <div id="th-detail-leaderboard"><p>尚無學生加入。</p></div>
       <h3>每題答對率</h3>
       <div id="th-detail-accuracy"><p>尚無作答資料。</p></div>
+    </div>
+  </section>
+
+
+  <!-- Student progress screen (teacher only, L9 Language Arts Pack format) -->
+  <section id="progress-screen" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">學生進度 Student Progress</h2>
+      <p>只有老師帳號看得到。學生用 Google 登入後，不管是自己練習還是教室模式，作答進度都會即時同步到這裡，不用開教室也看得到。點任一列可看該生錯了哪些題。</p>
+      <p><button class="btn btn-secondary" id="progress-back-btn" type="button">回到首頁</button></p>
+      <p id="progress-error" class="error hidden"></p>
+      <div class="stat-grid">
+        <div class="stat"><b id="pstat-count">0</b>已同步學生</div>
+        <div class="stat"><b id="pstat-avg">—</b>平均完成率</div>
+        <div class="stat"><b id="pstat-submitted">0</b>已交卷</div>
+        <div class="stat"><b id="pstat-working">0</b>作答中</div>
+      </div>
+      <div class="ptools">
+        <select id="progress-class" aria-label="班級篩選"><option value="">全部班級</option></select>
+        <input id="progress-search" type="search" placeholder="搜尋姓名／座號／Email" aria-label="搜尋學生">
+        <select id="progress-sort" aria-label="排序">
+          <option value="seat">依班級＋座號</option>
+          <option value="active">依最後活動</option>
+          <option value="pctAsc">完成率低→高</option>
+          <option value="pctDesc">完成率高→低</option>
+          <option value="scoreDesc">答對多→少</option>
+        </select>
+        <button class="btn" id="progress-csv-btn" type="button">匯出進度 CSV</button>
+        <span id="progress-status"></span>
+      </div>
+      <div id="progress-table"><p>載入中…</p></div>
+      <p class="note" id="progress-empty">還沒有學生同步。請學生打開這一頁、按「使用 Google 登入」並開始作答，就會出現在這裡。</p>
     </div>
   </section>
 
@@ -485,14 +533,15 @@
     var logoutBtn = document.getElementById('google-logout-btn');
     var historyBtn = document.getElementById('history-btn');
     var teacherHistoryBtn = document.getElementById('teacher-history-btn');
+    var progressBtn = document.getElementById('progress-btn');
     if (currentUser) {
       status.textContent = '已登入：' + (currentUser.displayName || currentUser.email) + '（' + currentUser.email + '）'
         + (isTeacher(currentUser) ? ' · 老師帳號' : ' · 學生帳號');
       loginBtn.classList.add('hidden');
       logoutBtn.classList.remove('hidden');
       historyBtn.classList.remove('hidden');
-      if (isTeacher(currentUser)) { teacherHistoryBtn.classList.remove('hidden'); refreshTeacherResumeCard(); }
-      else teacherHistoryBtn.classList.add('hidden');
+      if (isTeacher(currentUser)) { teacherHistoryBtn.classList.remove('hidden'); progressBtn.classList.remove('hidden'); refreshTeacherResumeCard(); }
+      else { teacherHistoryBtn.classList.add('hidden'); progressBtn.classList.add('hidden'); scheduleProgressSync(); }
       var nameInput = document.getElementById('student-name');
       if (nameInput && !nameInput.value && currentUser.displayName) nameInput.value = currentUser.displayName;
     } else {
@@ -501,6 +550,8 @@
       logoutBtn.classList.add('hidden');
       historyBtn.classList.add('hidden');
       teacherHistoryBtn.classList.add('hidden');
+      progressBtn.classList.add('hidden');
+      stopProgressDashboard();
     }
   }
   function googleLogin() {
@@ -980,6 +1031,7 @@
     resetTimer();
     if (mode !== 'student') startTimer();
     renderTabs(); renderPassages();
+    scheduleProgressSync();
   }
 
   // --- Teacher flow ---------------------------------------------------------
@@ -1673,6 +1725,7 @@
     var tf = document.getElementById('topbar-fill');
     if (tf) tf.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
     updatePartProgress();
+    scheduleProgressSync();
   }
 
   function isCorrect(q) {
@@ -1738,6 +1791,7 @@
     showFeedback();
     document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
     saveAttempt(); // solo (if logged in) and live: saves to users/{uid}/attempts
+    syncProgressNow(); // teacher progress dashboard: mark submitted
     if (mode === 'student') {
       alreadySubmitted = true;
       updateParticipantDoc({ finished: true, finishedAt: firebase.firestore.FieldValue.serverTimestamp() });
@@ -1876,7 +1930,214 @@
     document.getElementById('submit-btn').disabled = false;
     document.getElementById('submit-btn-2').disabled = false;
     renderTabs(); renderPassages();
+    scheduleProgressSync();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+
+  // --- Student progress sync + teacher progress dashboard -----------------
+  // L9 Language Arts Pack format: a signed-in student's progress syncs to
+  // Firestore quizProgress/{uid} (one field per quiz) in solo practice and
+  // in a live room alike; only the teacher account sees the dashboard.
+  var PROGRESS_FIELD = 'banDoh';
+  var PROGRESS_TITLE = 'Lesson 8 Ban-Doh';
+  var progressTimer = null;
+  var progressRows = [];
+  var progressUnsub = null;
+  var progressOpenUid = null;
+
+  function progressPayload() {
+    var who = identity();
+    var scores = attemptScores();
+    var answered = gradedAnsweredCount();
+    var total = gradedTotal();
+    var parts = data.passages.map(function (p) {
+      var qs = data.questions.filter(function (q) { return q.passage_id === p.id && q.answer_type !== 'written'; });
+      return {
+        answered: qs.filter(function (q) { return (answers[q.id] || '').trim() !== ''; }).length,
+        total: qs.length,
+        correct: qs.filter(function (q) { return isCorrect(q); }).length
+      };
+    });
+    var wrong = data.questions.filter(function (q) {
+      return q.answer_type !== 'written' && (answers[q.id] || '').trim() !== '' && !isCorrect(q);
+    }).map(function (q) { return 'Q' + labelFor(q); });
+    var ansMap = {};
+    data.questions.forEach(function (q) { if ((answers[q.id] || '').trim() !== '') ansMap[q.id] = answers[q.id]; });
+    var done = submitted || alreadySubmitted;
+    return {
+      quiz: PROGRESS_TITLE,
+      mode: mode === 'student' ? 'student' : 'solo',
+      roomCode: mode === 'student' ? (roomCode || '') : '',
+      status: done ? 'submitted' : (answered > 0 ? 'working' : 'not-started'),
+      answered: answered, total: total,
+      pct: total ? Math.round(answered / total * 100) : 0,
+      correct: scores.total, score100: to100(scores.total, scores.totalOutOf),
+      cloze: scores.cloze, clozeOutOf: scores.clozeOutOf,
+      reading: scores.reading, readingOutOf: scores.readingOutOf,
+      parts: parts, wrong: wrong, answers: ansMap,
+      elapsedSec: attemptStartMs ? Math.round((Date.now() - attemptStartMs) / 1000) : 0,
+      submittedAt: done ? new Date() : null,
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    };
+  }
+  function syncProgressNow() {
+    if (!db || !currentUser || isTeacher(currentUser) || !data) return;
+    var who = identity();
+    var doc = {
+      displayName: currentUser.displayName || '',
+      email: currentUser.email || '',
+      studentName: who.name || currentUser.displayName || '',
+      classLabel: who.cls || '', seat: who.seat || '',
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    doc[PROGRESS_FIELD] = progressPayload();
+    db.collection('quizProgress').doc(currentUser.uid).set(doc, { merge: true }).then(function () {
+      var n = document.getElementById('progress-sync-note');
+      if (n) n.textContent = '已登入，作答進度會同步到老師的「學生進度」✓';
+    }).catch(function (e) {
+      var n = document.getElementById('progress-sync-note');
+      if (n) n.textContent = (e && e.code === 'permission-denied')
+        ? '已登入，但進度同步暫停：老師需在 Firebase 加上 quizProgress 規則（見 README）。作答與交卷照常。'
+        : '已登入，進度同步暫時失敗，作答與交卷照常。';
+    });
+  }
+  function scheduleProgressSync() {
+    if (!currentUser || isTeacher(currentUser)) return;
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(syncProgressNow, 3000);
+  }
+  function progressStatusLabel(s) {
+    return s === 'submitted' ? '已交卷' : s === 'working' ? '作答中' : '未開始';
+  }
+  function progressFiltered() {
+    var cls = document.getElementById('progress-class').value;
+    var q = document.getElementById('progress-search').value.trim().toLowerCase();
+    var sort = document.getElementById('progress-sort').value;
+    var rows = progressRows.filter(function (r) {
+      if (cls === '__none' && r.classLabel) return false;
+      if (cls && cls !== '__none' && r.classLabel !== cls) return false;
+      if (q && ((r.studentName || '') + (r.displayName || '') + (r.seat || '') + (r.email || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    function seatN(r) { return parseInt(r.seat, 10) || 999; }
+    function activeMs(r) { var d = tsToDate(r.p.lastActive) || tsToDate(r.lastActive); return d ? d.getTime() : 0; }
+    if (sort === 'seat') rows.sort(function (a, b) { return (a.classLabel || '').localeCompare(b.classLabel || '', 'zh-Hant') || seatN(a) - seatN(b); });
+    else if (sort === 'pctAsc') rows.sort(function (a, b) { return (a.p.pct || 0) - (b.p.pct || 0); });
+    else if (sort === 'pctDesc') rows.sort(function (a, b) { return (b.p.pct || 0) - (a.p.pct || 0); });
+    else if (sort === 'scoreDesc') rows.sort(function (a, b) { return (b.p.correct || 0) - (a.p.correct || 0); });
+    else rows.sort(function (a, b) { return activeMs(b) - activeMs(a); });
+    return rows;
+  }
+  function renderProgress() {
+    var rows = progressFiltered();
+    document.getElementById('pstat-count').textContent = progressRows.length;
+    document.getElementById('pstat-avg').textContent = progressRows.length
+      ? Math.round(progressRows.reduce(function (a, r) { return a + (r.p.pct || 0); }, 0) / progressRows.length) + '%' : '—';
+    document.getElementById('pstat-submitted').textContent =
+      progressRows.filter(function (r) { return r.p.status === 'submitted'; }).length;
+    document.getElementById('pstat-working').textContent =
+      progressRows.filter(function (r) { return r.p.status === 'working'; }).length;
+    document.getElementById('progress-empty').classList.toggle('hidden', progressRows.length > 0);
+    document.getElementById('progress-status').textContent =
+      rows.length === progressRows.length ? '' : '顯示 ' + rows.length + ' / ' + progressRows.length + ' 人';
+    // Refresh class filter options, keeping the current selection.
+    var sel = document.getElementById('progress-class');
+    var cur = sel.value;
+    var classes = [];
+    progressRows.forEach(function (r) { if (r.classLabel && classes.indexOf(r.classLabel) === -1) classes.push(r.classLabel); });
+    classes.sort(function (a, b) { return a.localeCompare(b, 'zh-Hant'); });
+    sel.innerHTML = '<option value="">全部班級</option>'
+      + classes.map(function (c) { return '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('')
+      + '<option value="__none"' + (cur === '__none' ? ' selected' : '') + '>未填班級</option>';
+    var head = '<tr><th>班級</th><th>座號</th><th>姓名</th><th>完成率</th><th>目前答對</th><th>各部分（已答/題數）</th><th>狀態</th><th>最後活動</th></tr>';
+    var body = rows.map(function (r) {
+      var p = r.p;
+      var tags = (p.parts || []).map(function (s, i) {
+        return '<span class="ptag' + (s.answered >= s.total && s.total ? ' done' : '') + '">P' + (i + 1) + ' ' + s.answered + '/' + s.total + '</span>';
+      }).join('');
+      var detail = '';
+      if (progressOpenUid === r.uid) {
+        var lines = [(r.studentName || r.displayName || '') + '（' + (r.email || '') + '）'
+          + '　' + progressStatusLabel(p.status) + '　' + (p.mode === 'student' ? '教室模式 ' + (p.roomCode || '') : '自己練習')
+          + '　用時 ' + fmtElapsed((p.elapsedSec || 0) * 1000),
+          '答對 ' + (p.correct || 0) + ' / ' + (p.total || 0) + '（' + (p.score100 || 0) + ' 分）'
+          + '　克漏字 ' + (p.cloze || 0) + '/' + (p.clozeOutOf || 0)
+          + '　閱讀 ' + (p.reading || 0) + '/' + (p.readingOutOf || 0)];
+        var wrongLines = [];
+        if (data && p.answers) {
+          data.questions.forEach(function (q) {
+            var a = p.answers[q.id];
+            if (a == null || String(a).trim() === '' || q.answer_type === 'written') return;
+            var saved = answers[q.id]; answers[q.id] = a;
+            var ok = isCorrect(q); answers[q.id] = saved;
+            if (!ok) {
+              var ansText = (q.correct_answer === q.correct_text) ? (q.correct_text || '')
+                : (q.correct_answer + '. ' + (q.correct_text || ''));
+              wrongLines.push('Q' + labelFor(q) + '：學生答 ' + a + ' → 正確 ' + ansText);
+            }
+          });
+        }
+        lines.push(wrongLines.length ? '錯題（' + wrongLines.length + '）：\n' + wrongLines.join('\n') : '目前已答的題目全對，或尚未作答。');
+        detail = '<tr><td colspan="8"><div class="pdetail">' + esc(lines.join('\n')) + '</div></td></tr>';
+      }
+      return '<tr class="prow" data-uid="' + esc(r.uid) + '"><td>' + esc(r.classLabel || '未填') + '</td><td>' + esc(r.seat || '—')
+        + '</td><td><b>' + esc(r.studentName || r.displayName || '—') + '</b><br><small>' + esc(r.email || '') + '</small></td>'
+        + '<td><b>' + (p.pct || 0) + '%</b>（' + (p.answered || 0) + '/' + (p.total || 0) + '）<div class="pbar"><i style="width:'
+        + Math.min(100, p.pct || 0) + '%"></i></div></td>'
+        + '<td><b>' + (p.correct || 0) + '</b>/' + (p.total || 0) + '<br><small>' + (p.score100 || 0) + ' 分</small></td>'
+        + '<td>' + tags + '</td>'
+        + '<td>' + progressStatusLabel(p.status) + '<br><small>' + (p.mode === 'student' ? '教室 ' + esc(p.roomCode || '') : '自己練習') + '</small></td>'
+        + '<td>' + esc(fmtDate(p.lastActive, null)) + '</td></tr>' + detail;
+    }).join('');
+    document.getElementById('progress-table').innerHTML = '<table>' + head + body + '</table>';
+  }
+  function startProgressDashboard() {
+    if (!db || progressUnsub) return;
+    var err = document.getElementById('progress-error');
+    progressUnsub = db.collection('quizProgress').orderBy('lastActive', 'desc').limit(200).onSnapshot(function (snap) {
+      progressRows = [];
+      snap.forEach(function (d) {
+        var v = d.data();
+        if (v && v[PROGRESS_FIELD]) progressRows.push(Object.assign({ uid: d.id, p: v[PROGRESS_FIELD] }, v));
+      });
+      err.classList.add('hidden');
+      renderProgress();
+    }, function (e) {
+      err.textContent = (e && e.code === 'permission-denied')
+        ? '讀不到學生進度：請在 Firebase Console → Firestore → Rules 加上 quizProgress 規則（見 README）。'
+        : '讀不到學生進度：' + e.message;
+      err.classList.remove('hidden');
+    });
+  }
+  function stopProgressDashboard() {
+    if (progressUnsub) { try { progressUnsub(); } catch (e) {} progressUnsub = null; }
+  }
+  function exportProgressCSV() {
+    var partCount = progressRows.reduce(function (a, r) { return Math.max(a, (r.p.parts || []).length); }, 0);
+    var header = ['班級', '座號', '姓名', 'Email', '狀態', '模式', '教室代碼', '已答', '總題數', '完成率%', '答對', '分數100', '克漏字', '閱讀'];
+    for (var i = 0; i < partCount; i++) header.push('P' + (i + 1) + '已答', 'P' + (i + 1) + '答對');
+    header.push('錯題', '最後活動');
+    var rows = [header].concat(progressFiltered().map(function (r) {
+      var p = r.p;
+      var row = [r.classLabel || '', r.seat || '', r.studentName || r.displayName || '', r.email || '',
+        progressStatusLabel(p.status), p.mode === 'student' ? '教室模式' : '自己練習', p.roomCode || '',
+        p.answered || 0, p.total || 0, p.pct || 0, p.correct || 0, p.score100 || 0,
+        (p.cloze || 0) + '/' + (p.clozeOutOf || 0), (p.reading || 0) + '/' + (p.readingOutOf || 0)];
+      for (var i = 0; i < partCount; i++) {
+        var s = (p.parts || [])[i];
+        row.push(s ? s.answered + '/' + s.total : '', s ? s.correct : '');
+      }
+      row.push((p.wrong || []).join(' '), fmtDate(p.lastActive, null));
+      return row;
+    }));
+    var csv = '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = PROGRESS_TITLE.replace(/\s+/g, '-') + '-學生進度-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
   document.getElementById('google-login-btn').addEventListener('click', function () { googleLogin(); });
@@ -1925,6 +2186,30 @@
     renderHistoryDetail();
   });
   document.getElementById('export-csv-btn').addEventListener('click', function () { exportCSV(); });
+  document.getElementById('progress-btn').addEventListener('click', function () {
+    if (!currentUser || !isTeacher(currentUser)) { googleLogin(); return; }
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('progress-screen').classList.remove('hidden');
+    startProgressDashboard();
+  });
+  document.getElementById('progress-back-btn').addEventListener('click', function () {
+    document.getElementById('progress-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+    stopProgressDashboard();
+  });
+  document.getElementById('progress-csv-btn').addEventListener('click', exportProgressCSV);
+  ['progress-class', 'progress-search', 'progress-sort'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', renderProgress);
+  });
+  document.getElementById('progress-table').addEventListener('click', function (e) {
+    var tr = e.target.closest ? e.target.closest('tr.prow') : null;
+    if (!tr) return;
+    progressOpenUid = progressOpenUid === tr.getAttribute('data-uid') ? null : tr.getAttribute('data-uid');
+    renderProgress();
+  });
+  ['student-name', 'student-class', 'student-seat'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', scheduleProgressSync);
+  });
   document.getElementById('start-btn').addEventListener('click', function () {
     if (!requireName()) return;
     mode = 'solo';
@@ -1953,6 +2238,7 @@
       document.getElementById('loading').classList.add('hidden');
       document.getElementById('start-screen').classList.remove('hidden');
       refreshTeacherResumeCard();
+      scheduleProgressSync();
     })
     .catch(function (e) {
       document.getElementById('loading').classList.add('hidden');

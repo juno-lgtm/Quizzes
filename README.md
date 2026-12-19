@@ -117,3 +117,26 @@ This repository holds the quiz *content* as text. The live quiz itself runs in t
 
 - No room code, credentials, or student data are included in this repository.
 - If a question or answer needs correcting, edit `quiz.json` and `questions.md` together so the two stay in sync.
+
+## 學生進度（老師版，L9 Language Arts Pack 格式）
+
+學生用 Google 登入後，不管是自己練習還是教室模式，作答進度都會同步到
+Firestore `quizProgress/{uid}` 的 `banDoh` 欄位（班級、座號、姓名、完成率、
+目前答對／分數、各部分已答題數、錯題、狀態、最後活動；同步 debounce 約 3 秒，
+交卷時立即同步）。老師帳號登入後，首頁會出現「學生進度」按鈕，開啟即時表格：
+已同步人數、平均完成率、已交卷／作答中人數，依班級篩選、搜尋、排序，
+點一列看錯題明細，並可匯出進度 CSV。學生看不到這個按鈕，老師帳號不會被
+當成學生同步。原本的教室房間、即時儀表板、歷史成績與 CSV 都不變。
+
+需要多加一條 Firestore 規則（與既有規則並排，不要刪舊的）：
+
+```js
+match /quizProgress/{uid} {
+  allow read: if request.auth != null
+    && (request.auth.uid == uid || request.auth.token.email == 'juno@cmsh.cyc.edu.tw');
+  allow write: if request.auth != null && request.auth.uid == uid;
+}
+```
+
+這條規則同時供 Lesson 9 Eponyms 測驗（`eponyms` 欄位）使用，加一次即可。
+在規則發布之前，登入與作答照常，頁面上會顯示進度同步暫停提示。

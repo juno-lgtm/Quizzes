@@ -4,12 +4,12 @@ Regenerated 2026-12-20 from Jade's **2026-1 MT3 Review student paper** (13 pp., 
 
 - Live: https://juno-lgtm.github.io/Quizzes/j1-mt3-infused/
 - quizId `j1-mt3-review-2026-1`, progress field `j1Mt3Review2026` (old 80-item rooms/records stay under quizId `j1-mt3-infused`).
-- Part A Listening 50% (Q1–50, 1 pt each): A1 Pictures 10, A2 Hanlin 20, A3 GB 20. Listen buttons read the prompt/passage (speechSynthesis en-US, rate 0.9); text hidden behind 「沒聲音？顯示文字」; Q6–10 audio announces "question number six…ten". **2026-12-20 (Jade): listening stems Q6–10 and Q16–50 are hidden before submit in the digital quiz and removed from the printable student paper — students only hear the questions (each Q1–50 item has its own ▶ Listen button; passage groups keep their passage button); stems/scripts remain in post-submit review, this teacher map, and the printable teacher file.**
+- Part A Listening 50% (Q1–50, 1 pt each): A1 Pictures 10, A2 Hanlin 20, A3 GB 20. Listen buttons read the prompt/passage (speechSynthesis en-US, rate 0.9); there is no show-text/transcript toggle (removed 2026-12-20 at Jade's request — listening text cannot be displayed before submit; a device that cannot play audio shows only 「此裝置無法播放聲音，請告訴老師。」); Q6–10 audio announces "question number six…ten". **2026-12-20 (Jade): listening stems Q6–10 and Q16–50 are hidden before submit in the digital quiz and removed from the printable student paper — students only hear the questions (each Q1–50 item has its own ▶ Listen button; passage groups keep their passage button); stems/scripts remain in post-submit review, this teacher map, and the printable teacher file.**
 - Part B Reading & Writing 50%: B1 Ivy Q51–70 (0.5 pt), B2 Reading Q71–80 (1 pt), B3 Spelling Q81–110 (0.5 pt, whole word, exact match; duplicates across the two source sets are tested twice, as in the paper), B4 Fill Q111–126 (0.5 pt, exact match, case-sensitive), B5 Sentences Q127–133 (1 pt, key-element partial credit 0.25×4, 參考分，教師可複核； student text in teacher dashboard/CSV).
 - Score shown directly as X/100 with raw correct count; no scaling.
 - **book/booked** bold in the Kevin passage and Q74 stem (Jade's earlier fix, kept).
 - No Bible story; Q23 (Jesus' birthday, calendar) and Q105 (birthday spelling) remain as in the paper.
-- Printable student (14 pp.) / teacher (23 pp.) files for this 133-question version: `~/workspace/j1-mt3-infused-printable/output/J1_MT3_Review_2026-1_Student/Teacher .docx/.pdf`.
+- Printable student (14 pp.) / teacher (24 pp.) files for this 133-question version: `~/workspace/j1-mt3-infused-printable/output/J1_MT3_Review_2026-1_Student/Teacher .docx/.pdf`.
 
 ## A1. Pictures 10%（Q1–10） — 10 分
 

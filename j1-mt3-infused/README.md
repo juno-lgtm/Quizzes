@@ -8,7 +8,10 @@ same link.
 - **Live:** https://juno-lgtm.github.io/Quizzes/j1-mt3-infused/
 - **133 questions, 100 points.** Part A Listening 50% (Q1–50: A1 Pictures,
   A2 Hanlin, A3 GB; ▶ Listen buttons, hidden transcript with
-  「沒聲音？顯示文字」 toggle), Part B Reading & Writing 50% (Q51–133:
+  「沒聲音？顯示文字」 toggle. Listening question stems Q6–10 and Q16–50
+  are not shown before submit — students hear each question via its own
+  ▶ Listen button (passage groups also have a passage Listen button);
+  stems appear in post-submit review), Part B Reading & Writing 50% (Q51–133:
   B1 Ivy 0.5 pt, B2 Reading, B3 Spelling 0.5 pt whole-word exact match,
   B4 Fill 0.5 pt exact/case-sensitive, B5 Sentences key-element 參考分，
   教師可複核）. Score shown directly as X/100 with raw correct count.
@@ -24,4 +27,9 @@ same link.
 - **Files:** `index.html` (self-contained; question data + images embedded),
   `quiz.json` (same data, structured), `questions.md` (teacher map: new #
   ← source paper/section/#, keys, weighting, listening scripts).
-- Printable student/teacher files still show the old 80-item version.
+- Printable student/teacher files for the 133-question version are in
+  `~/workspace/j1-mt3-infused-printable/output/`
+  (J1_MT3_Review_2026-1_Student/Teacher .docx/.pdf); the student paper
+  likewise shows no listening stems/scripts for Q1–50, only "(Listen.)",
+  locator lines/images and options. Updated 2026-12-20 at Jade's request:
+  Q6–10, Q16–50 stems hidden in both digital and printable student versions.

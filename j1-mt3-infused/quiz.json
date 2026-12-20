@@ -142,7 +142,7 @@
      "points": 1,
      "explain": "圖 A 的爺爺看起來年紀大又開心：He looks old and happy。",
      "source": "Test B Q1",
-     "audioText": "For question number one, please look at picture A. How does the man look?"
+     "audioText": "For question number six, please look at picture A. How does the man look?"
     },
     {
      "id": "Q7",
@@ -159,7 +159,7 @@
      "points": 1,
      "explain": "圖 B 男生伸懶腰起床：He got up in the morning（get up 起床）。",
      "source": "Test B Q2",
-     "audioText": "For question number two, please look at picture B. What did the boy do?"
+     "audioText": "For question number seven, please look at picture B. What did the boy do?"
     },
     {
      "id": "Q8",
@@ -176,7 +176,7 @@
      "points": 1,
      "explain": "圖 C 時鐘是 9:10，兩小時前是 7:10；過去時間用 was。",
      "source": "Test B Q3",
-     "audioText": "For question number three, please look at picture C. What time was it two hours ago?"
+     "audioText": "For question number eight, please look at picture C. What time was it two hours ago?"
     },
     {
      "id": "Q9",
@@ -193,7 +193,7 @@
      "points": 1,
      "explain": "2025 年 11 月的第四個星期四是 11 月 27 日（感恩節 Thanksgiving）。",
      "source": "Test B Q4",
-     "audioText": "For question number four, please look at picture D. Thanksgiving is on the fourth Thursday of November. When is Thanksgiving in 2025?"
+     "audioText": "For question number nine, please look at picture D. Thanksgiving is on the fourth Thursday of November. When is Thanksgiving in 2025?"
     },
     {
      "id": "Q10",
@@ -210,32 +210,40 @@
      "points": 1,
      "explain": "圖 E 中 Mary 一週只在星期二看電視，所以是 seldom（很少）看電視，選 D。",
      "source": "Test B Q5",
-     "audioText": "For question number five, please look at picture E. In a week, does Mary always watch TV?"
+     "audioText": "For question number ten, please look at picture E. In a week, does Mary always watch TV?"
     }
    ]
   },
   {
    "id": "B",
-   "title": "B. Listening – Stories & Passages",
+   "title": "B. Listening – Passages",
    "points": 10,
-   "instruction": "Listen to each story/passage and answer the questions. 先按 ▶ Listen 聽短文，再作答。每題 1 分。",
+   "instruction": "Listen to each passage and answer the questions. 先按 ▶ Listen 聽短文，再作答。每題 1 分。",
    "groups": [
     {
-     "id": "B-jesus",
-     "title": "Story 1（第 11–15 題）",
-     "audioText": "Jesus was walking to Jairus' house. There was a woman who was very sick for 12 years. The woman came to Jesus. She touched His clothes. Right away she was healed! Jesus stopped. He said, \"Who touched Me?\" The woman said, \"I was sick for many years. But when I touched Jesus, I was healed. I am healthy again!\" Jesus said, \"I healed you because you trusted God.\"",
+     "id": "B-park",
+     "title": "Passage 1（第 11–13 題）",
+     "audioText": "On the weekend, I went to the park with my family. My grandpa, Charles, sat next to the slide. He wanted to eat his breakfast there. I went on the swings. My father, Henry, played ball with our dog near us. It was lots of fun! Next, we all sat down under a big tree and had some water. We enjoyed the sunny weather. After that, my father took us to a store and had lunch together. We ate a lot and went home late. It was a happy and relaxing weekend!",
      "layout": "stack",
      "questionIds": [
       "Q11",
       "Q12",
-      "Q13",
+      "Q13"
+     ]
+    },
+    {
+     "id": "B-mike",
+     "title": "Passage 2（第 14–15 題）",
+     "audioText": "Hi, I am Mike. I am now a Junior One student at Concordia Middle School. I didn't wake up on time this morning because I was so sick. My mother called my teacher and told her that I needed to stay at home. After my mother said goodbye to my teacher, she took me to see the doctor. The doctor gave me some medicine. I took it with warm water and took a rest at home. Today is not my day!",
+     "layout": "stack",
+     "questionIds": [
       "Q14",
       "Q15"
      ]
     },
     {
      "id": "B-jenn",
-     "title": "Passage 2（第 16–20 題）",
+     "title": "Passage 3（第 16–20 題）",
      "audioText": "My name is Jenn. I am a teacher in Concordia. I didn't go to school yesterday because it was Sunday. I had breakfast at twenty minutes to eight. After I had breakfast for twenty minutes, I graded my students' papers on my desk. My family and I usually have lunch at home on the weekend, but my sister and I had lunch in the restaurant yesterday. We also watched a movie together after lunch. We didn't have lunch at home with our parents yesterday. We had a great time in the afternoon. After we got home, my sister cooked dinner for the family. We told our parents about the movie we watched. Before I went to bed, I took a shower.",
      "layout": "stack",
      "questionIds": [
@@ -252,81 +260,79 @@
      "id": "Q11",
      "num": "11",
      "type": "mc",
-     "stem": "Where was Jesus walking?",
+     "stem": "Where did Charles go after he ate his breakfast?",
      "options": {
-      "A": "Jesus was walking to Mary's house.",
-      "B": "Jesus was walking to Mr. Schaff's house.",
-      "C": "Jesus was walking to Jairus' house.",
-      "D": "Jesus was walking to the store."
+      "A": "He went on the swings.",
+      "B": "He went to the slide.",
+      "C": "He had some coke.",
+      "D": "He went to a store."
      },
-     "answer": "C",
+     "answer": "D",
      "points": 1,
-     "explain": "短文第一句：Jesus was walking to Jairus' house。",
-     "source": "Test A Q6"
+     "explain": "短文後段：my father took us to a store and had lunch together，Charles 跟家人一起去了 store（商店）。",
+     "source": "Test A Q31"
     },
     {
      "id": "Q12",
      "num": "12",
      "type": "mc",
-     "stem": "What was the woman's problem?",
+     "stem": "How many people went to the park together?",
      "options": {
-      "A": "She did not have food.",
-      "B": "She was sick for many years.",
-      "C": "She was blind.",
-      "D": "She got a bad score on her test."
+      "A": "Two.",
+      "B": "Three.",
+      "C": "Four.",
+      "D": "Five."
      },
      "answer": "B",
      "points": 1,
-     "explain": "婦人生病很多年（sick for many years）。",
-     "source": "Test A Q7"
+     "explain": "去公園的有三個人：敘述者、爺爺 Charles、爸爸 Henry（狗不算人）。",
+     "source": "Test A Q32"
     },
     {
      "id": "Q13",
      "num": "13",
      "type": "mc",
-     "stem": "How long was the woman sick?",
+     "stem": "What did Henry NOT do in the passage?",
      "options": {
-      "A": "She was sick for a week.",
-      "B": "She was sick for 12 years.",
-      "C": "She was sick for two days.",
-      "D": "She was sick for a year."
+      "A": "Drank juice.",
+      "B": "Played with his dog.",
+      "C": "Came home late.",
+      "D": "Ate lunch with his family."
      },
-     "answer": "B",
+     "answer": "A",
      "points": 1,
-     "explain": "短文說 very sick for 12 years（病了 12 年）。",
-     "source": "Test A Q8"
+     "explain": "Henry 和狗玩球、和家人吃午餐、很晚回家；他們喝的是 water（水），沒有喝 juice（果汁）。",
+     "source": "Test A Q33"
     },
     {
      "id": "Q14",
      "num": "14",
      "type": "mc",
-     "stem": "What did the woman do when Jesus walked by?",
+     "stem": "Did Mike go to school today?",
      "options": {
-      "A": "She sang a song.",
-      "B": "She asked for money.",
-      "C": "She asked a question.",
-      "D": "She touched his clothes."
+      "A": "Yes.",
+      "B": "No."
      },
-     "answer": "D",
+     "answer": "B",
      "points": 1,
-     "explain": "她摸了耶穌的衣服（touched His clothes）就痊癒了。",
-     "source": "Test A Q9"
+     "explain": "Mike 生病了，媽媽打電話給老師說他需要待在家裡（stay at home），所以沒有去學校。",
+     "source": "Test A Q34"
     },
     {
      "id": "Q15",
      "num": "15",
      "type": "mc",
-     "stem": "Why did Jesus say the woman was healed?",
+     "stem": "Why did Mike go to see the doctor?",
      "options": {
-      "A": "She trusted God.",
-      "B": "She was a good person.",
-      "C": "She had money.",
-      "D": "She was ugly."
+      "A": "He took medicine.",
+      "B": "He needed water.",
+      "C": "He wanted to stay home.",
+      "D": "He was sick."
      },
-     "answer": "A",
+     "answer": "D",
      "points": 1,
-     "explain": "耶穌說：I healed you because you trusted God（因為你信靠神）。",
-     "source": "Test A Q10"
+     "explain": "短文說 I was so sick（我病得很重），所以媽媽帶他去看醫生。",
+     "source": "Test A Q35"
     },
     {
      "id": "Q16",
@@ -1005,7 +1011,7 @@
       "\"Then where can we celebrate?\" Kevin asked nervously.",
       "\"We will celebrate at the zoo!\" Mom smiled.",
       "\"The zoo?\" Kevin's eyes grew wide. \"That's strange. But… is everyone going?\"",
-      "\"Yes,\" Mom said. \"Grandpa already booked a room there. There are even special shows with animals.\"",
+      "\"Yes,\" Mom said. \"Grandpa already **booked** a room there. There are even special shows with animals.\"",
       "Soon it was New Year's Eve. When Kevin arrived at the zoo, there were bright lights everywhere. There were zebras, foxes, and pandas in their cages. His cousins shouted, \"Kevin, come see the panda! It's so cute!\"",
       "\"Wow!\" Kevin said. \"I never celebrate New Year with animals before.\" That night, everyone ate dumplings together in a big zoo hall. Uncle David said, \"This year, our family is bigger—there are not only people but also animals around us!\"",
       "Kevin laughed and said, \"This is the best Chinese New Year ever!\"",
@@ -1095,7 +1101,7 @@
      "id": "Q54",
      "num": "54",
      "type": "mc",
-     "stem": "Which of the following has the same meaning of \"book\" in the sentence \"Grandpa already booked a room there.\"?",
+     "stem": "Which of the following has the same meaning of \"**book**\" in the sentence \"Grandpa already **booked** a room there.\"?",
      "options": {
       "A": "I like to read books before bed.",
       "B": "He writes all his ideas in a little book.",

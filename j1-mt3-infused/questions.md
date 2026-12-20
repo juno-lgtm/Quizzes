@@ -9,7 +9,7 @@ GB Book1 U9~11；Hanlin L5~R3；Ivy U5~6。共 80 題、每題 1 分，總分 /8
 | 部分 | 內容 | 題號 | 分數 |
 |---|---|---|---|
 | A | Listening – Pictures | 1–10 | 10 |
-| B | Listening – Stories & Passages | 11–20 | 10 |
+| B | Listening – Passages | 11–20 | 10 |
 | C | Listening – Best Response & Calendar | 21–30 | 10 |
 | D | Listening – Family Tree & Zoo | 31–40 | 10 |
 | E | Ivy Vocabulary | 41–50 | 10 |
@@ -34,11 +34,11 @@ A–D 為聽力：每題／每組有 ▶ Listen 按鈕（speechSynthesis，en-US
 | 8 | A | Test B Q3 | B |
 | 9 | A | Test B Q4 | D |
 | 10 | A | Test B Q5 | D |
-| 11 | B | Test A Q6 | C |
-| 12 | B | Test A Q7 | B |
-| 13 | B | Test A Q8 | B |
-| 14 | B | Test A Q9 | D |
-| 15 | B | Test A Q10 | A |
+| 11 | B | Test A Q31 | D |
+| 12 | B | Test A Q32 | B |
+| 13 | B | Test A Q33 | A |
+| 14 | B | Test A Q34 | B |
+| 15 | B | Test A Q35 | D |
 | 16 | B | Test B Q21 | D |
 | 17 | B | Test B Q22 | B |
 | 18 | B | Test B Q23 | A |
@@ -113,6 +113,8 @@ A–D 為聽力：每題／每組有 ▶ Listen 按鈕（speechSynthesis，en-US
 4. **Test B G8 名詞單複數**：「wash her hand」改為「wash her hands」（新 Q76），答案 washes 不變。
 5. **教師版答案標示不外露**：兩份來源都是教師版（答案反白／紅字）。數位版圖片裁切時避開答案文字，zoo 圖上的綠色教師標註框已用程式移除（綠色／黃色像素換成白色）並逐張目視檢查；family tree 與兩張月曆改用乾淨的 HTML 重製，不使用反白截圖。
 
+6. **2026-12-20 依 Jade 指示移除聖經故事**：原新 Q11–15（Test A Q6–10 的聖經故事）整組刪除，改用原卷未選入的 Test A Q31–35 兩篇聽力短文（Q11–13 公園短文、Q14–15 Mike 生病短文），題號與總題數不變，來源配比仍為 Test A 37 題、Test B 43 題。同日修正：Q6–10 聽力稿題號改讀 six–ten（原誤讀 one–five）；閱讀 Passage 1 的 **booked** 與 Q54 題幹的 **book**／**booked** 改為粗體。
+
 ## 計分說明
 
 - A–F 單選：答對 1 分。
@@ -173,7 +175,7 @@ Listen and choose the correct answer. 按 ▶ Listen 聽題目；沒聲音時可
 
 **6. Look at picture A. Listen to the question. 看圖 A，聽問題選答案。**（Test B Q1）
 
-聽力文字：For question number one, please look at picture A. How does the man look?
+聽力文字：For question number six, please look at picture A. How does the man look?
 - (A) He looks like a student.
 - (B) He looks young and short.
 - (C) He is looking at the girl.
@@ -182,7 +184,7 @@ Listen and choose the correct answer. 按 ▶ Listen 聽題目；沒聲音時可
 
 **7. Look at picture B. Listen to the question. 看圖 B，聽問題選答案。**（Test B Q2）
 
-聽力文字：For question number two, please look at picture B. What did the boy do?
+聽力文字：For question number seven, please look at picture B. What did the boy do?
 - (A) He ate breakfast.
 - (B) He went to bed at 7:00.
 - (C) He got up in the morning. ✓
@@ -191,7 +193,7 @@ Listen and choose the correct answer. 按 ▶ Listen 聽題目；沒聲音時可
 
 **8. Look at picture C. Listen to the question. 看圖 C，聽問題選答案。**（Test B Q3）
 
-聽力文字：For question number three, please look at picture C. What time was it two hours ago?
+聽力文字：For question number eight, please look at picture C. What time was it two hours ago?
 - (A) It is nine ten.
 - (B) It was seven ten. ✓
 - (C) It was eight ten.
@@ -200,7 +202,7 @@ Listen and choose the correct answer. 按 ▶ Listen 聽題目；沒聲音時可
 
 **9. Look at picture D. Listen to the question. 看圖 D，聽問題選答案。**（Test B Q4）
 
-聽力文字：For question number four, please look at picture D. Thanksgiving is on the fourth Thursday of November. When is Thanksgiving in 2025?
+聽力文字：For question number nine, please look at picture D. Thanksgiving is on the fourth Thursday of November. When is Thanksgiving in 2025?
 - (A) It's on December 25th.
 - (B) It's on November 20th.
 - (C) It's on November 17th.
@@ -209,55 +211,55 @@ Listen and choose the correct answer. 按 ▶ Listen 聽題目；沒聲音時可
 
 **10. Look at picture E. Listen to the question. 看圖 E，聽問題選答案。**（Test B Q5）
 
-聽力文字：For question number five, please look at picture E. In a week, does Mary always watch TV?
+聽力文字：For question number ten, please look at picture E. In a week, does Mary always watch TV?
 - (A) Yes, she always reads books.
 - (B) Yes, she cooks every day.
 - (C) No, she usually does the dishes.
 - (D) No, she seldom watches TV. ✓
 - 解析：圖 E 中 Mary 一週只在星期二看電視，所以是 seldom（很少）看電視，選 D。
 
-### B. Listening – Stories & Passages（10 分）
+### B. Listening – Passages（10 分）
 
-Listen to each story/passage and answer the questions. 先按 ▶ Listen 聽短文，再作答。每題 1 分。
+Listen to each passage and answer the questions. 先按 ▶ Listen 聽短文，再作答。每題 1 分。
 
-**Story 1（第 11–15 題） 聽力文字稿：** Jesus was walking to Jairus' house. There was a woman who was very sick for 12 years. The woman came to Jesus. She touched His clothes. Right away she was healed! Jesus stopped. He said, "Who touched Me?" The woman said, "I was sick for many years. But when I touched Jesus, I was healed. I am healthy again!" Jesus said, "I healed you because you trusted God."
+**Passage 1（第 11–13 題） 聽力文字稿：** On the weekend, I went to the park with my family. My grandpa, Charles, sat next to the slide. He wanted to eat his breakfast there. I went on the swings. My father, Henry, played ball with our dog near us. It was lots of fun! Next, we all sat down under a big tree and had some water. We enjoyed the sunny weather. After that, my father took us to a store and had lunch together. We ate a lot and went home late. It was a happy and relaxing weekend!
 
-**Passage 2（第 16–20 題） 聽力文字稿：** My name is Jenn. I am a teacher in Concordia. I didn't go to school yesterday because it was Sunday. I had breakfast at twenty minutes to eight. After I had breakfast for twenty minutes, I graded my students' papers on my desk. My family and I usually have lunch at home on the weekend, but my sister and I had lunch in the restaurant yesterday. We also watched a movie together after lunch. We didn't have lunch at home with our parents yesterday. We had a great time in the afternoon. After we got home, my sister cooked dinner for the family. We told our parents about the movie we watched. Before I went to bed, I took a shower.
+**Passage 2（第 14–15 題） 聽力文字稿：** Hi, I am Mike. I am now a Junior One student at Concordia Middle School. I didn't wake up on time this morning because I was so sick. My mother called my teacher and told her that I needed to stay at home. After my mother said goodbye to my teacher, she took me to see the doctor. The doctor gave me some medicine. I took it with warm water and took a rest at home. Today is not my day!
 
-**11. Where was Jesus walking?**（Test A Q6）
-- (A) Jesus was walking to Mary's house.
-- (B) Jesus was walking to Mr. Schaff's house.
-- (C) Jesus was walking to Jairus' house. ✓
-- (D) Jesus was walking to the store.
-- 解析：短文第一句：Jesus was walking to Jairus' house。
+**Passage 3（第 16–20 題） 聽力文字稿：** My name is Jenn. I am a teacher in Concordia. I didn't go to school yesterday because it was Sunday. I had breakfast at twenty minutes to eight. After I had breakfast for twenty minutes, I graded my students' papers on my desk. My family and I usually have lunch at home on the weekend, but my sister and I had lunch in the restaurant yesterday. We also watched a movie together after lunch. We didn't have lunch at home with our parents yesterday. We had a great time in the afternoon. After we got home, my sister cooked dinner for the family. We told our parents about the movie we watched. Before I went to bed, I took a shower.
 
-**12. What was the woman's problem?**（Test A Q7）
-- (A) She did not have food.
-- (B) She was sick for many years. ✓
-- (C) She was blind.
-- (D) She got a bad score on her test.
-- 解析：婦人生病很多年（sick for many years）。
+**11. Where did Charles go after he ate his breakfast?**（Test A Q31）
+- (A) He went on the swings.
+- (B) He went to the slide.
+- (C) He had some coke.
+- (D) He went to a store. ✓
+- 解析：短文後段：my father took us to a store and had lunch together，Charles 跟家人一起去了 store（商店）。
 
-**13. How long was the woman sick?**（Test A Q8）
-- (A) She was sick for a week.
-- (B) She was sick for 12 years. ✓
-- (C) She was sick for two days.
-- (D) She was sick for a year.
-- 解析：短文說 very sick for 12 years（病了 12 年）。
+**12. How many people went to the park together?**（Test A Q32）
+- (A) Two.
+- (B) Three. ✓
+- (C) Four.
+- (D) Five.
+- 解析：去公園的有三個人：敘述者、爺爺 Charles、爸爸 Henry（狗不算人）。
 
-**14. What did the woman do when Jesus walked by?**（Test A Q9）
-- (A) She sang a song.
-- (B) She asked for money.
-- (C) She asked a question.
-- (D) She touched his clothes. ✓
-- 解析：她摸了耶穌的衣服（touched His clothes）就痊癒了。
+**13. What did Henry NOT do in the passage?**（Test A Q33）
+- (A) Drank juice. ✓
+- (B) Played with his dog.
+- (C) Came home late.
+- (D) Ate lunch with his family.
+- 解析：Henry 和狗玩球、和家人吃午餐、很晚回家；他們喝的是 water（水），沒有喝 juice（果汁）。
 
-**15. Why did Jesus say the woman was healed?**（Test A Q10）
-- (A) She trusted God. ✓
-- (B) She was a good person.
-- (C) She had money.
-- (D) She was ugly.
-- 解析：耶穌說：I healed you because you trusted God（因為你信靠神）。
+**14. Did Mike go to school today?**（Test A Q34）
+- (A) Yes.
+- (B) No. ✓
+- 解析：Mike 生病了，媽媽打電話給老師說他需要待在家裡（stay at home），所以沒有去學校。
+
+**15. Why did Mike go to see the doctor?**（Test A Q35）
+- (A) He took medicine.
+- (B) He needed water.
+- (C) He wanted to stay home.
+- (D) He was sick. ✓
+- 解析：短文說 I was so sick（我病得很重），所以媽媽帶他去看醫生。
 
 **16. Why didn't Jenn go to school yesterday?**（Test B Q21）
 - (A) She is a lazy student.
@@ -578,7 +580,7 @@ However, this year before New Year's Eve, Mom said, "Kevin, this year will be a 
 
 "The zoo?" Kevin's eyes grew wide. "That's strange. But… is everyone going?"
 
-"Yes," Mom said. "Grandpa already booked a room there. There are even special shows with animals."
+"Yes," Mom said. "Grandpa already **booked** a room there. There are even special shows with animals."
 
 Soon it was New Year's Eve. When Kevin arrived at the zoo, there were bright lights everywhere. There were zebras, foxes, and pandas in their cages. His cousins shouted, "Kevin, come see the panda! It's so cute!"
 
@@ -623,7 +625,7 @@ Soon it was Christmas Eve. Hannah stayed in bed all day because she was very sad
 - (D) Sad.
 - 解析：最後 Kevin 笑著說這是最棒的農曆新年，心情是 happy。
 
-**54. Which of the following has the same meaning of "book" in the sentence "Grandpa already booked a room there."?**（Test A Q49）
+**54.** Which of the following has the same meaning of "**book**" in the sentence "Grandpa already **booked** a room there."?（Test A Q49）
 - (A) I like to read books before bed.
 - (B) He writes all his ideas in a little book.
 - (C) This book is about zoo animals.

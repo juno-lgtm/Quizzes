@@ -15,7 +15,7 @@ GB Book1 U9~11；Hanlin L5~R3；Ivy U5~6。來源 Test A 37 題、Test B 43 題�
 | 部分 | 內容 | 題號 |
 |---|---|---|
 | A | Listening – Pictures（圖片聽力） | 1–10 |
-| B | Listening – Stories & Passages（Jesus 故事、Jenn 短文） | 11–20 |
+| B | Listening – Passages（公園、Mike 生病、Jenn 三篇短文） | 11–20 |
 | C | Listening – Best Response & Calendar（December／January 2026 月曆） | 21–30 |
 | D | Listening – Family Tree & Zoo | 31–40 |
 | E | Ivy Vocabulary | 41–50 |

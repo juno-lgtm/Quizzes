@@ -21,9 +21,12 @@ same link.
   one submission per Google account, teacher can allow resubmission),
   teacher dashboard + 學生進度 progress view + CSV export.
   Only `juno@cmsh.cyc.edu.tw` is teacher.
-- **Backend:** Firebase project `lesson-8-ban-doh-digital-quiz`, free Spark
-  plan only. quizId `j1-mt3-review-2026-1`; progress syncs to
-  `quizProgress/{uid}` field `j1Mt3Review2026` (existing rule covers it).
+- **Backend:** Firebase project **J1 Junior-1 MT3 Review**
+  (`jade-j1-mt3-review`), free Spark plan only — this quiz's own dedicated
+  project, split 2026-12-21 from the shared `lesson-8-ban-doh-digital-quiz`
+  project (old rooms/records remain in the old project). quizId
+  `j1-mt3-review-2026-1`; progress syncs to `quizProgress/{uid}` field
+  `j1Mt3Review2026`.
   Old 80-item rooms/records remain under quizId `j1-mt3-infused` and do not
   mix with new rooms. Already-open pages keep the old version until refresh.
 - **Files:** `index.html` (self-contained; question data + images embedded),

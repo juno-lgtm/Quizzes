@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MT3 Mock L7-L9 舊紀錄搬遷（暫時頁面）</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+body{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;max-width:760px;margin:24px auto;padding:0 16px;line-height:1.6}
+button{font-size:16px;padding:10px 18px;margin:6px 0;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+#log{background:#111;color:#eee;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all;min-height:160px;font-size:14px}
+.state{color:#555}
+</style>
+</head>
+<body>
+<h1>MT3 Mock L7-L9 舊紀錄搬遷</h1>
+<p>暫時頁面：把舊共用專案（lesson-8-ban-doh-digital-quiz）中屬於本測驗的教室、學生答案與進度，
+複製到新專案 S1 MT3 Mock L7-L9（jade-s1-mt3-mock）。只複製、不刪除舊資料；可重複執行。</p>
+
+<p><button id="btn-old" type="button">步驟 1：登入舊專案（Google）</button>
+<span class="state" id="state-old">（尚未登入）</span></p>
+
+<p><button id="btn-new" type="button">步驟 2：登入新專案（Google）</button>
+<span class="state" id="state-new">（尚未登入）</span></p>
+
+<p><button id="btn-run" type="button" disabled>步驟 3：開始搬遷</button></p>
+
+<div id="log"></div>
+
+<script>
+(function(){
+'use strict';
+var TEACHER_EMAIL = 'juno@cmsh.cyc.edu.tw';
+var QUIZ_ID = 'mt3-mock-l7-9';
+var PROGRESS_FIELD = 'mt3Mock';
+var OLD_CONFIG = {
+    apiKey: "AIzaSyA8UwMOBJ0Auk1aMgc48YoSZzbx_QjkE5Q",
+    authDomain: "lesson-8-ban-doh-digital-quiz.firebaseapp.com",
+    projectId: "lesson-8-ban-doh-digital-quiz",
+    storageBucket: "lesson-8-ban-doh-digital-quiz.firebasestorage.app",
+    messagingSenderId: "445498524782",
+    appId: "1:445498524782:web:714a8273d741e6a3a7927f",
+    measurementId: "G-R9ML0TMW90"
+  };
+var NEW_CONFIG = {
+    apiKey: "AIzaSyAWJfJTEiKOBQdqlcMDEVQ93rYBPxQxPGo",
+    authDomain: "jade-s1-mt3-mock.firebaseapp.com",
+    projectId: "jade-s1-mt3-mock",
+    storageBucket: "jade-s1-mt3-mock.firebasestorage.app",
+    messagingSenderId: "236499428156",
+    appId: "1:236499428156:web:06e42f61d619300ef97439"
+  };
+var oldApp = firebase.initializeApp(OLD_CONFIG, 'oldApp');
+var newApp = firebase.initializeApp(NEW_CONFIG, 'newApp');
+var oldAuth = oldApp.auth(), newAuth = newApp.auth();
+var oldDb = oldApp.firestore(), newDb = newApp.firestore();
+var logEl = document.getElementById('log');
+function log(msg){ logEl.textContent += msg + '\n'; }
+function refresh(){
+  var o = oldAuth.currentUser, n = newAuth.currentUser;
+  document.getElementById('state-old').textContent = o ? '已登入：' + o.email : '（尚未登入）';
+  document.getElementById('state-new').textContent = n ? '已登入：' + n.email : '（尚未登入）';
+  document.getElementById('btn-run').disabled = !(o && n && o.email === TEACHER_EMAIL && n.email === TEACHER_EMAIL);
+}
+oldAuth.onAuthStateChanged(refresh);
+newAuth.onAuthStateChanged(refresh);
+function signIn(auth, label){
+  var provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).then(function(res){
+    log(label + '登入成功：' + res.user.email);
+    refresh();
+  }).catch(function(e){
+    log(label + '登入失敗：' + (e.code || '') + ' ' + e.message);
+  });
+}
+document.getElementById('btn-old').addEventListener('click', function(){ signIn(oldAuth, '舊專案'); });
+document.getElementById('btn-new').addEventListener('click', function(){ signIn(newAuth, '新專案'); });
+
+document.getElementById('btn-run').addEventListener('click', function(){
+  var btn = document.getElementById('btn-run');
+  btn.disabled = true;
+  var counts = {rooms:0, participants:0, answers:0, progress:0};
+  var failed = 0;
+  function copyDoc(newRef, data, label){
+    return newRef.set(data, {merge:true}).then(function(){
+      counts[label]++;
+    }).catch(function(e){
+      failed++;
+      log('失敗 ' + label + ' ' + newRef.path + '：' + (e.code || '') + ' ' + e.message);
+    });
+  }
+  log('開始搬遷…');
+  oldDb.collection('rooms').where('quizId', '==', QUIZ_ID).get().then(function(snap){
+    log('舊專案找到 ' + snap.size + ' 間本測驗教室');
+    var chain = Promise.resolve();
+    snap.forEach(function(roomDoc){
+      chain = chain.then(function(){
+        log('教室 ' + roomDoc.id);
+        return copyDoc(newDb.collection('rooms').doc(roomDoc.id), roomDoc.data(), 'rooms');
+      }).then(function(){
+        return Promise.all(['participants','answers'].map(function(sub){
+          return oldDb.collection('rooms').doc(roomDoc.id).collection(sub).get().then(function(subSnap){
+            var c = Promise.resolve();
+            subSnap.forEach(function(d){
+              c = c.then(function(){
+                return copyDoc(newDb.collection('rooms').doc(roomDoc.id).collection(sub).doc(d.id), d.data(), sub);
+              });
+            });
+            return c;
+          }).catch(function(e){
+            failed++;
+            log('失敗讀取 ' + sub + '（教室 ' + roomDoc.id + '）：' + (e.code || '') + ' ' + e.message);
+          });
+        }));
+      });
+    });
+    return chain;
+  }).catch(function(e){
+    failed++;
+    log('失敗讀取 rooms：' + (e.code || '') + ' ' + e.message);
+  }).then(function(){
+    return oldDb.collection('quizProgress').get();
+  }).then(function(snap){
+    var withField = [];
+    snap.forEach(function(d){ if (d.data()[PROGRESS_FIELD]) withField.push(d); });
+    log('quizProgress 共 ' + snap.size + ' 筆，其中含 ' + PROGRESS_FIELD + ' 的有 ' + withField.length + ' 筆');
+    var chain = Promise.resolve();
+    withField.forEach(function(d){
+      var src = d.data(), out = {};
+      ['studentName','displayName','email','classLabel','seat','lastActive'].forEach(function(k){
+        if (src[k] !== undefined) out[k] = src[k];
+      });
+      out[PROGRESS_FIELD] = src[PROGRESS_FIELD];
+      chain = chain.then(function(){
+        return copyDoc(newDb.collection('quizProgress').doc(d.id), out, 'progress');
+      });
+    });
+    return chain;
+  }).catch(function(e){
+    failed++;
+    log('失敗讀取 quizProgress：' + (e.code || '') + ' ' + e.message +
+      '（若為 permission-denied，請先暫時放寬新專案 progress 寫入規則給老師帳號，再重跑本頁）');
+  }).then(function(){
+    var line = 'MIGRATION DONE rooms=' + counts.rooms +
+      ' participants=' + counts.participants +
+      ' answers=' + counts.answers +
+      ' progress=' + counts.progress +
+      ' failed=' + failed;
+    log(line);
+    document.title = line;
+    btn.disabled = false;
+  });
+});
+})();
+</script>
+</body>
+</html>

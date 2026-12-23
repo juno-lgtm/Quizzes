@@ -44,10 +44,13 @@ unless、give it a try、never know、broaden your horizons）自動給**參考�
 
 ## Firebase
 
-沿用既有專案 **Lesson 8 Ban-Doh Digital Quiz**（`lesson-8-ban-doh-digital-quiz`，免費 Spark 方案），
-不需要新專案、也不需要付費。`quizProgress` 規則已於 2026-12-19 發布，一條規則涵蓋所有 quiz 的欄位，
-`mt3Mock` 欄位不需要另外加規則；rooms／participants／answers／users attempts 沿用既有規則。
-（注意：教室 rooms 規則仍是開放的課堂讀寫規則，「只能交卷一次」是在網頁程式中執行。）
+本測驗有自己的專屬專案 **S1 MT3 Mock L7-L9**（`jade-s1-mt3-mock`，免費 Spark 方案，
+Google 登入、Firestore asia-east1），2026-12-23 自共用專案
+`lesson-8-ban-doh-digital-quiz` 分出。規則已收緊：rooms／participants／answers
+只有登入者能讀寫；`users/{uid}/attempts` 只有本人；`quizProgress` 只有本人可寫、
+本人或老師帳號可讀。quizId `mt3-mock-l7-9` 與進度欄位 `mt3Mock` 不變。
+舊教室與進度紀錄以暫時的 `migrate-temp.html` 搬遷（搬完即移除該頁）；
+學生個人歷史成績（attempts）留在舊專案。已開啟的舊頁面在重新整理前仍連舊專案。
 
 ## 上課前試跑（建議）
 

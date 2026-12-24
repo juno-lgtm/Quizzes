@@ -2246,7 +2246,7 @@
       },
       {
        "label": "to clean（to + 原形）",
-       "pattern": "to clean",
+       "pattern": "to clean\\b",
        "pts": 0.25
       },
       {
@@ -2280,8 +2280,8 @@
        "pts": 0.25
       },
       {
-       "label": "900（金額）",
-       "pattern": "900",
+       "label": "900 / nine hundred（金額）",
+       "pattern": "(^|[^0-9])900([^0-9]|$)|nine hundred",
        "pts": 0.25
       },
       {
@@ -2314,8 +2314,8 @@
        "pts": 0.25
       },
       {
-       "label": "a new bike",
-       "pattern": "a new bike",
+       "label": "a new bike / bicycle",
+       "pattern": "a new (bike|bicycle)",
        "pts": 0.25
       },
       {
@@ -2377,8 +2377,8 @@
        "pts": 0.25
       },
       {
-       "label": "has been sick（現在完成式）",
-       "pattern": "has been sick",
+       "label": "has been / 's been sick/ill（現在完成式）",
+       "pattern": "(has been|'s been) (sick|ill)",
        "pts": 0.25
       },
       {
@@ -2458,7 +2458,7 @@
       },
       {
        "label": "the USA / America",
-       "pattern": "(usa|u s a|united states|america)",
+       "pattern": "(usa|u s a|\\bus\\b|united states|america)",
        "pts": 0.25
       }
      ],
@@ -2486,13 +2486,13 @@
        "pts": 0.25
       },
       {
-       "label": "go（原形動詞）",
-       "pattern": "\\bgo\\b",
+       "label": "go / get（原形動詞）",
+       "pattern": "\\b(go|get)\\b",
        "pts": 0.25
       },
       {
        "label": "to the park",
-       "pattern": "to the park",
+       "pattern": "to (the )?park",
        "pts": 0.25
       }
      ],
@@ -2547,7 +2547,7 @@
      "checks": [
       {
        "label": "I want to know / I wonder（我想知道）",
-       "pattern": "i (want to know|wonder|would like to know)",
+       "pattern": "(i (want to know|wonder|would like to know)|i'd like to know)",
        "pts": 0.25
       },
       {
@@ -2581,8 +2581,8 @@
      ],
      "checks": [
       {
-       "label": "Walk / Go along this street",
-       "pattern": "(walk|go) (along )?(this|the) street",
+       "label": "Walk / Go along/down this street",
+       "pattern": "(walk|go) ((along|down|up) )?(this|the) street|(walk|go) (two|2) blocks (along|down|up) (this|the) street",
        "pts": 0.25
       },
       {
@@ -2627,7 +2627,7 @@
       },
       {
        "label": "kept/stopped/prevented … from playing（使無法玩）",
-       "pattern": "((kept|stopped|prevented) .* from playing|could not play|couldn't play|unable to play)",
+       "pattern": "((kept|stopped|prevented) .* from playing|could not play|couldn't play|unable to play|impossible .* to play)",
        "pts": 0.25
       },
       {
@@ -2701,8 +2701,8 @@
        "pts": 0.25
       },
       {
-       "label": "the whole class（全班）",
-       "pattern": "(whole|entire) class",
+       "label": "the whole class / everyone in the class（全班）",
+       "pattern": "((whole|entire) class|everyone (up )?in the class|everybody in the class)",
        "pts": 0.25
       }
      ],
